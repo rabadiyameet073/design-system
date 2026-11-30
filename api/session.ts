@@ -19,7 +19,14 @@ export interface OAuthStatePayload {
 
 const SESSION_COOKIE_NAME = 'dss_session';
 const OAUTH_STATE_COOKIE_NAME = 'dss_oauth_state';
-const SESSION_SECRET = process.env.SESSION_SECRET || 'dss_session_fallback_secret_for_local_development_only';
+const RAW_SESSION_SECRET = process.env.SESSION_SECRET?.trim();
+if (process.env.NODE_ENV === 'production' && !RAW_SESSION_SECRET) {
+  if (!process.env.VERCEL) {
+    throw new Error('SESSION_SECRET environment variable must be set in production.');
+  }
+  console.error('[DesignSystemStudio] SECURITY WARNING: SESSION_SECRET is not set in Vercel environment variables.');
+}
+const SESSION_SECRET = RAW_SESSION_SECRET || 'dss_session_fallback_secret_for_local_development_only';
 const SESSION_MAX_AGE_MS = 7 * 24 * 60 * 60 * 1000; // 7 days
 
 export function signData(data: string, secret = SESSION_SECRET): string {

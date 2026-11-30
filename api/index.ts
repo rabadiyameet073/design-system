@@ -61,9 +61,10 @@ app.use((req, res, next) => {
   res.setHeader('X-Content-Type-Options', 'nosniff');
   res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
   res.setHeader('X-Frame-Options', 'SAMEORIGIN');
+  const devWsSources = process.env.NODE_ENV === 'production' ? '' : ' ws://localhost:* ws://127.0.0.1:*';
   res.setHeader(
     'Content-Security-Policy',
-    "default-src 'self'; script-src 'self' 'unsafe-inline' https://accounts.google.com/gsi/client; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: https: blob:; connect-src 'self' https://fonts.googleapis.com https://fonts.gstatic.com https://accounts.google.com https://oauth2.googleapis.com; frame-src 'self' https://accounts.google.com; frame-ancestors 'self';"
+    `default-src 'self'; script-src 'self' 'unsafe-inline' https://accounts.google.com/gsi/client; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: https: blob:; media-src 'self' data: blob:; connect-src 'self' https://fonts.googleapis.com https://fonts.gstatic.com https://accounts.google.com https://oauth2.googleapis.com${devWsSources}; frame-src 'self' https://accounts.google.com; frame-ancestors 'self';`
   );
   res.setHeader('Permissions-Policy', 'camera=(), microphone=(), geolocation=()');
   if (process.env.NODE_ENV === 'production') {
@@ -113,7 +114,7 @@ app.use(async (req, res, next) => {
     req.path.startsWith('/@') ||
     req.path.startsWith('/src/') ||
     req.path.startsWith('/node_modules/') ||
-    /\.(js|ts|tsx|jsx|css|json|svg|png|jpg|jpeg|gif|webp|ico|woff|woff2|ttf|map|html)$/i.test(req.path);
+    /\.(js|ts|tsx|jsx|css|json|svg|png|jpg|jpeg|gif|webp|ico|woff|woff2|ttf|map|html|mp4|webm|avif)$/i.test(req.path);
 
   if (isViteOrAsset) {
     return next();
@@ -394,6 +395,54 @@ router.post('/auth/google-session', async (req, res) => {
   }
 });
 
+// Server-side Google OAuth Access Token Verification for GIS initTokenClient
+router.post('/auth/google-token', async (req, res) => {
+  const { accessToken } = req.body || {};
+  if (!accessToken || typeof accessToken !== 'string') {
+    return res.status(400).json({ error: 'Valid Google access token required' });
+  }
+
+  try {
+    const tokenInfoRes = await fetch(
+      `https://oauth2.googleapis.com/tokeninfo?access_token=${encodeURIComponent(accessToken)}`
+    );
+    if (!tokenInfoRes.ok) {
+      return res.status(401).json({ error: 'Invalid or expired Google access token' });
+    }
+    const tokenInfo = (await tokenInfoRes.json()) as any;
+    const configuredClientId = process.env.OAUTH_CLIENT_ID || process.env.VITE_GOOGLE_CLIENT_ID;
+    if (configuredClientId && tokenInfo.aud !== configuredClientId && tokenInfo.azp !== configuredClientId) {
+      return res.status(401).json({ error: 'Token audience does not match configured Google Client ID' });
+    }
+
+    const userRes = await fetch('https://www.googleapis.com/oauth2/v3/userinfo', {
+      headers: { Authorization: `Bearer ${accessToken}` }
+    });
+    if (!userRes.ok) {
+      return res.status(401).json({ error: 'Failed to fetch verified user profile from Google' });
+    }
+    const profile = (await userRes.json()) as any;
+
+    const safeUser: SessionUser = {
+      id: profile.sub || `google_${Date.now()}`,
+      name: profile.name || profile.given_name || 'Google User',
+      email: profile.email || '',
+      avatar: profile.picture || generateInitialsAvatar(profile.name || profile.email || 'G'),
+      provider: 'google',
+      authenticatedAt: Date.now()
+    };
+
+    const sessionToken = createSessionToken(safeUser);
+    setSessionCookie(res, sessionToken);
+
+    const userProjects = await projectStore.read(safeUser.id);
+    res.json({ success: true, user: safeUser, projects: userProjects, projectsCount: userProjects.length });
+  } catch (err: any) {
+    console.error('Error verifying Google access token:', err);
+    res.status(500).json({ error: 'Failed to verify Google access token with upstream identity provider' });
+  }
+});
+
 // Direct email login is a local/demo convenience only. Production requires verified
 // OAuth identity — without email ownership verification this endpoint would allow
 // anyone to assume another user's identity by simply supplying their email address.
@@ -448,6 +497,24 @@ router.post('/auth/logout', (_req, res) => {
 // USER PROJECTS BACKEND PERSISTENCE ROUTES (Dynamic JSON per User)
 // ============================================================================
 
+const PROJECT_ID_REGEX = /^[a-zA-Z0-9_-]{1,100}$/;
+
+function sanitizeProjectRecord(raw: any, ownerId: string, fallbackId?: string) {
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return null;
+  const id = typeof fallbackId === 'string' ? fallbackId : raw.id;
+  if (typeof id !== 'string' || !PROJECT_ID_REGEX.test(id)) return null;
+  if (typeof raw.name !== 'string' || raw.name.trim().length === 0) return null;
+
+  const { userId: _u, owner: _o, ownerId: _oi, isAdmin: _a, role: _r, ...rest } = raw;
+  return {
+    ...rest,
+    id,
+    name: raw.name.trim().slice(0, 120),
+    userId: ownerId,
+    updatedAt: Date.now()
+  };
+}
+
 // 1. GET /user/projects — Read all stored projects for authenticated user
 router.get('/user/projects', async (req, res) => {
   const user = getAuthenticatedUser(req);
@@ -471,17 +538,14 @@ router.post('/user/projects', async (req, res) => {
     return res.status(401).json({ error: 'Unauthorized: Please log in to create or save design systems.' });
   }
 
-  const project = req.body.project || req.body;
-  if (!project || !project.id || !project.name) {
-    return res.status(400).json({ error: 'Valid project object with id and name is required.' });
+  const rawProject = req.body.project || req.body;
+  const updatedProject = sanitizeProjectRecord(rawProject, user.id);
+  if (!updatedProject) {
+    return res.status(400).json({ error: 'Valid project object with alphanumeric id and non-empty name is required.' });
   }
 
   const projects = await projectStore.read(user.id);
-  const existingIdx = projects.findIndex((p: any) => p.id === project.id);
-  const updatedProject = {
-    ...project,
-    updatedAt: Date.now()
-  };
+  const existingIdx = projects.findIndex((p: any) => p.id === updatedProject.id);
 
   if (existingIdx >= 0) {
     projects[existingIdx] = updatedProject;
@@ -501,16 +565,21 @@ router.put('/user/projects/:id', async (req, res) => {
   }
 
   const { id } = req.params;
-  const project = req.body.project || req.body;
+  if (!PROJECT_ID_REGEX.test(id)) {
+    return res.status(400).json({ error: 'Invalid project ID format.' });
+  }
+
+  const rawProject = req.body.project || req.body;
   const projects = await projectStore.read(user.id);
   const existingIdx = projects.findIndex((p: any) => p.id === id);
-
-  const updatedProject = {
+  const mergedInput = {
     ...(existingIdx >= 0 ? projects[existingIdx] : {}),
-    ...project,
-    id,
-    updatedAt: Date.now()
+    ...(rawProject && typeof rawProject === 'object' ? rawProject : {})
   };
+  const updatedProject = sanitizeProjectRecord(mergedInput, user.id, id);
+  if (!updatedProject) {
+    return res.status(400).json({ error: 'Valid project payload with non-empty name is required.' });
+  }
 
   if (existingIdx >= 0) {
     projects[existingIdx] = updatedProject;
@@ -530,6 +599,10 @@ router.delete('/user/projects/:id', async (req, res) => {
   }
 
   const { id } = req.params;
+  if (!PROJECT_ID_REGEX.test(id)) {
+    return res.status(400).json({ error: 'Invalid project ID format.' });
+  }
+
   const projects = await projectStore.read(user.id);
   const filtered = projects.filter((p: any) => p.id !== id);
   await projectStore.write(user.id, filtered);
@@ -550,10 +623,15 @@ router.post('/user/projects/sync', async (req, res) => {
   const map = new Map<string, any>();
   serverProjects.forEach((p: any) => map.set(p.id, p));
   clientProjects.forEach((p: any) => {
-    if (!p || !p.id) return;
-    const existing = map.get(p.id);
-    if (!existing || (p.updatedAt || 0) >= (existing.updatedAt || 0)) {
-      map.set(p.id, p);
+    const sanitized = sanitizeProjectRecord(p, user.id);
+    if (!sanitized) return;
+    const record = {
+      ...sanitized,
+      updatedAt: typeof p.updatedAt === 'number' ? p.updatedAt : sanitized.updatedAt
+    };
+    const existing = map.get(record.id);
+    if (!existing || (record.updatedAt || 0) >= (existing.updatedAt || 0)) {
+      map.set(record.id, record);
     }
   });
 
@@ -567,6 +645,10 @@ router.post('/user/projects/sync', async (req, res) => {
   });
 });
 
+function sanitizePromptText(str: string, maxLen: number): string {
+  return String(str).replace(/[<>]/g, '').replace(/[\u0000-\u001F\u007F]/g, ' ').trim().slice(0, maxLen);
+}
+
 // AI prompt helper endpoint with real Gemini AI generation per S11
 router.post('/generate-ai-prompt', async (req, res) => {
   const { project } = req.body;
@@ -574,10 +656,9 @@ router.post('/generate-ai-prompt', async (req, res) => {
     return res.status(400).json({ error: 'Project data required' });
   }
 
-  // All untrusted fields are escaped before being interpolated into any returned text.
-  const safeName = escapeHtml(project.name.slice(0, 120));
-  const safeCategory = escapeHtml(String(project.tokens?.meta?.category || 'general').slice(0, 60));
-  const safeAudience = escapeHtml(String(project.business?.audience || 'modern users').slice(0, 120));
+  const safeName = sanitizePromptText(project.name, 120) || 'Brand Studio';
+  const safeCategory = sanitizePromptText(String(project.tokens?.meta?.category || 'general'), 60);
+  const safeAudience = sanitizePromptText(String(project.business?.audience || 'modern users'), 120);
 
   const apiKey = process.env.GEMINI_API_KEY;
   if (apiKey && apiKey !== 'MY_GEMINI_API_KEY') {
@@ -590,7 +671,7 @@ router.post('/generate-ai-prompt', async (req, res) => {
       });
       const generated = response.text?.trim();
       if (generated) {
-        return res.json({ success: true, timestamp: Date.now(), prompt: escapeHtml(generated) });
+        return res.json({ success: true, timestamp: Date.now(), prompt: sanitizePromptText(generated, 1000) });
       }
     } catch (aiErr) {
       console.warn('Gemini prompt generation notice:', aiErr);
@@ -868,6 +949,9 @@ const handleOAuthCallback = async (req: express.Request, res: express.Response) 
 
 // Mount routes to support both /api/... and direct routing on Vercel
 app.use('/api', router);
+app.use('/api', (_req, res) => {
+  res.status(404).json({ error: 'API endpoint not found' });
+});
 app.use('/', router);
 app.get('/auth/callback', handleOAuthCallback);
 app.get('/auth/callback/', handleOAuthCallback);

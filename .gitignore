@@ -18,6 +18,8 @@ client_secret*.json
 *.tgz
 .vercel
 .data/
+hero 1.mp4
+hero 2.mp4
 
 # Lyzo AI memory index
 .lyzo/memory.db

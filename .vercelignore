@@ -1,0 +1,21 @@
+node_modules/
+dist/
+build/
+coverage/
+.env
+.env.local
+.env.*.local
+.data/
+.vercel/
+.agents/
+.planning/
+.lyzo/
+tests/
+playwright/
+playwright-report/
+test-results/
+blob-report/
+scripts/
+hero 1.mp4
+hero 2.mp4
+*.log

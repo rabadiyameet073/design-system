@@ -75,7 +75,7 @@ This repository is pre-configured for seamless zero-config deployment on [Vercel
 - `npm run dev`: Starts Express full-stack engine with Vite development middleware.
 - `npm run build`: Compiles production frontend bundle with Vite.
 - `npm run lint`: Performs strict TypeScript type check (`tsc --noEmit`).
-- `npm run test`: Runs the Vitest test suite (23 test files, 151 passing tests).
+- `npm run test`: Runs the Vitest test suite (26 test files, 173 passing tests).
 - `npm run fonts:snapshot`: Updates the local Google Fonts metadata snapshot.
 - `npm run preview`: Previews built production assets locally.
 
