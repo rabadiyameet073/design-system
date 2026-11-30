@@ -1,5 +1,11 @@
-import React, { useState } from 'react';
-import { motion, AnimatePresence, useReducedMotion } from 'motion/react';
+import React, { useState, useRef } from 'react';
+import {
+  motion,
+  useScroll,
+  useTransform,
+  useMotionValueEvent,
+  useReducedMotion
+} from 'motion/react';
 import {
   Palette,
   Type,
@@ -7,12 +13,7 @@ import {
   Sparkles,
   ArrowRight,
   Compass,
-  Code2,
-  Check,
-  Copy,
-  Sliders,
-  ChevronLeft,
-  ChevronRight
+  Code2
 } from 'lucide-react';
 
 interface DesignSystemAnatomyProps {
@@ -21,20 +22,60 @@ interface DesignSystemAnatomyProps {
 
 export const DesignSystemAnatomy: React.FC<DesignSystemAnatomyProps> = ({ onStartNew }) => {
   const reduceMotion = useReducedMotion();
+  const sectionRef = useRef<HTMLDivElement>(null);
   const [activePillar, setActivePillar] = useState<number>(1);
-  const [copiedCode, setCopiedCode] = useState(false);
+  const lastProgressPillarRef = useRef<number>(1);
 
-  // Interactive Blueprint Dials for Pillar 1
-  const [brandEnergy, setBrandEnergy] = useState(35);
-  const [craftMateriality, setCraftMateriality] = useState(90);
-  const [voiceTone, setVoiceTone] = useState(80);
+  // Scroll tracking across the pinned multi-viewport scroll container
+  const { scrollYProgress } = useScroll({
+    target: sectionRef,
+    offset: ['start start', 'end end']
+  });
+
+  const ambientGlowScale = useTransform(scrollYProgress, [0, 0.5, 1], [1, 1.15, 1]);
+
+  // Sequential 1 -> 2 -> 3 -> 4 scroll progression (never locked out by stationary hover)
+  useMotionValueEvent(scrollYProgress, 'change', (progress) => {
+    const nextPillar =
+      progress < 0.24 ? 1 : progress < 0.52 ? 2 : progress < 0.78 ? 3 : 4;
+    if (nextPillar !== lastProgressPillarRef.current) {
+      lastProgressPillarRef.current = nextPillar;
+      setActivePillar(nextPillar);
+    } else {
+      setActivePillar(nextPillar);
+    }
+  });
+
+  // Smooth scroll to a specific pillar step when clicked or focused
+  const scrollToPillar = (id: number) => {
+    setActivePillar(id);
+    if (!sectionRef.current || window.innerWidth < 768) return;
+    const rect = sectionRef.current.getBoundingClientRect();
+    const scrollTop = window.scrollY + rect.top;
+    const totalScroll = Math.max(1, sectionRef.current.offsetHeight - window.innerHeight);
+    // Target the center of each pillar's scroll band [0.12, 0.38, 0.65, 0.9]
+    const bandCenters = [0.12, 0.38, 0.65, 0.9];
+    const targetProgress = bandCenters[Math.min(3, Math.max(0, id - 1))];
+    const targetScroll = scrollTop + totalScroll * targetProgress;
+    window.scrollTo({ top: targetScroll, behavior: reduceMotion ? 'auto' : 'smooth' });
+  };
+
+  const handleMouseEnter = (id: number) => {
+    setActivePillar(id);
+  };
+
+  const handleTrackMouseLeave = () => {
+    const progress = scrollYProgress.get();
+    const scrollPillar =
+      progress < 0.24 ? 1 : progress < 0.52 ? 2 : progress < 0.78 ? 3 : 4;
+    setActivePillar(scrollPillar);
+  };
 
   const pillars = [
     {
       id: 1,
       numStr: '01',
       badge: 'Reflective Soul',
-      shortTitle: 'Brand Soul',
       title: 'Brand Soul & Visual Direction',
       subtitle: 'Energy, emotional tone & artistic personality',
       summary:
@@ -43,15 +84,12 @@ export const DesignSystemAnatomy: React.FC<DesignSystemAnatomyProps> = ({ onStar
       metricLabel: 'Craft & Materiality: 90% Organic Artisanal',
       icon: Compass,
       activeColor: 'var(--color-clay, #B7410E)',
-      accentBorder: 'border-clay/40',
-      activeGradient: 'from-amber-600 via-rose-500 to-indigo-600',
-      bgWash: 'bg-clay/5'
+      activeGradient: 'from-amber-600 via-rose-500 to-indigo-600'
     },
     {
       id: 2,
       numStr: '02',
       badge: 'Visceral Depth',
-      shortTitle: 'Color Science',
       title: 'Color Science & Contrast Audit',
       subtitle: 'Mathematical harmony & verified WCAG 2.2 AA',
       summary:
@@ -60,15 +98,12 @@ export const DesignSystemAnatomy: React.FC<DesignSystemAnatomyProps> = ({ onStar
       metricLabel: 'Contrast Verification: 4.5:1 AA Passed',
       icon: Palette,
       activeColor: '#2563EB',
-      accentBorder: 'border-blue-500/40',
-      activeGradient: 'from-blue-600 via-indigo-500 to-cyan-500',
-      bgWash: 'bg-blue-500/5'
+      activeGradient: 'from-blue-600 via-indigo-500 to-cyan-500'
     },
     {
       id: 3,
       numStr: '03',
       badge: 'Cognitive Rhythm',
-      shortTitle: 'Typographic Scale',
       title: 'Fluid Typographic Hierarchy',
       subtitle: 'Editorial font pairing & modular scale clamp()',
       summary:
@@ -77,463 +112,353 @@ export const DesignSystemAnatomy: React.FC<DesignSystemAnatomyProps> = ({ onStar
       metricLabel: 'Harmonic Scale Interval: 1.250 Major Third',
       icon: Type,
       activeColor: '#9333EA',
-      accentBorder: 'border-purple-500/40',
-      activeGradient: 'from-purple-600 via-fuchsia-500 to-pink-500',
-      bgWash: 'bg-purple-500/5'
+      activeGradient: 'from-purple-600 via-fuchsia-500 to-pink-500'
     },
     {
       id: 4,
       numStr: '04',
-      badge: 'Engineering Core',
-      shortTitle: 'Token Engine',
-      title: 'Single Source of Truth Token Engine',
-      subtitle: 'Direct export to Tailwind 4, CSS vars & JSON',
+      badge: 'Instant Delivery',
+      title: 'Single Source of Truth Exports',
+      subtitle: 'Direct export to CSS, Tailwind & Design Tokens',
       summary:
-        'One single source of truth. Design specifications that live in slide decks get forgotten. Studio compiles every decision into native Tailwind CSS 4 theme blocks, CSS variables, and TypeScript definitions ready for immediate git commit.',
-      pills: ['Tailwind 4 @theme', ':root CSS Vars', 'DTCG JSON', 'TypeScript'],
-      metricLabel: 'Export Synchronization: 10 Production Targets',
+        'One single source of truth. Design specifications that live in slide decks get forgotten. Studio outputs every decision into ready-to-use style sheets, token files, and component definitions.',
+      pills: ['Tailwind Styles', ':root CSS Vars', 'W3C JSON Spec', 'TypeScript'],
+      metricLabel: '13 Production Export Targets Ready',
       icon: Code2,
       activeColor: '#059669',
-      accentBorder: 'border-emerald-500/40',
-      activeGradient: 'from-emerald-600 via-teal-500 to-cyan-600',
-      bgWash: 'bg-emerald-500/5'
+      activeGradient: 'from-emerald-600 via-teal-500 to-cyan-600'
     }
   ];
 
-  const currentPillar = pillars.find((p) => p.id === activePillar) || pillars[0];
-  const CurrentIcon = currentPillar.icon;
-
-  const handleCopyCode = () => {
-    const code = `@theme {
-  --color-brand-primary: #B7410E;
-  --color-brand-accent: #2563EB;
-  --font-display: "Fraunces", serif;
-  --font-body: "Plus Jakarta Sans", sans-serif;
-  --radius-card: 16px;
-  --shadow-editorial: 0 20px 40px -15px rgba(0, 0, 0, 0.08);
-}`;
-    navigator.clipboard.writeText(code);
-    setCopiedCode(true);
-    setTimeout(() => setCopiedCode(false), 2000);
-  };
-
-  const handlePrev = () => {
-    setActivePillar((prev) => (prev > 1 ? prev - 1 : 4));
-  };
-
-  const handleNext = () => {
-    setActivePillar((prev) => (prev < 4 ? prev + 1 : 1));
-  };
+  const headlineLead = 'Four foundational pillars.'.split(' ');
+  const headlineAccent = 'Zero guesswork.'.split(' ');
 
   return (
     <section
+      ref={sectionRef}
       id="anatomy"
-      className="relative w-full border-b border-rule bg-white dark:bg-neutral-950 text-ink dark:text-neutral-100 py-16 sm:py-20 lg:py-28 overflow-hidden scroll-mt-16"
+      aria-label="Four foundational pillars"
+      className="relative w-full h-auto md:h-[260vh] bg-paper text-ink border-b border-rule"
     >
-      {/* Soft Ambient Ethereal Glow & Parallax Cloud Accent */}
-      <div className="absolute top-0 left-0 w-full h-full pointer-events-none overflow-hidden select-none">
-        <div className="absolute -top-24 left-4 sm:left-12 w-[340px] sm:w-[460px] opacity-25 dark:opacity-15 blur-sm">
-          <img
-            src="https://d8j0ntlcm91z4.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/hf_20261021_093216_44218665-b15e-4566-a2d4-2676ab03609d.png"
-            alt=""
-            className="w-full h-auto object-contain"
-          />
-        </div>
-        <div className="absolute -top-32 -right-20 w-[500px] h-[500px] rounded-full bg-[radial-gradient(circle_at_center,rgba(251,239,233,0.85),transparent_70%)] dark:bg-[radial-gradient(circle_at_center,rgba(40,25,20,0.4),transparent_70%)] blur-3xl" />
-      </div>
+      {/* Pinned Sticky Viewport right below Sticky Glass Navbar (64px) */}
+      <div className="relative md:sticky md:top-16 md:h-[calc(100vh-4rem)] w-full overflow-hidden bg-paper flex flex-col justify-between">
+        {/* Ambient Warm Atmosphere Glow */}
+        <motion.div
+          style={{ scale: reduceMotion ? 1 : ambientGlowScale }}
+          className="absolute -top-32 -right-20 w-[560px] h-[560px] rounded-full bg-[radial-gradient(circle_at_center,rgba(251,239,233,0.65),transparent_70%)] dark:bg-[radial-gradient(circle_at_center,rgba(223,93,39,0.14),transparent_70%)] blur-3xl pointer-events-none"
+        />
 
-      <div className="relative z-10 mx-auto max-w-7xl px-6">
         {/* ======================= SECTION HEADER ======================= */}
-        <div className="text-center max-w-3xl mx-auto mb-12 sm:mb-16">
-          {/* Section Pill Badge */}
-          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-lime-100 dark:bg-lime-950/60 text-lime-900 dark:text-lime-300 font-mono text-[11px] font-bold uppercase tracking-[0.18em] mb-4 border border-lime-400/40 shadow-2xs backdrop-blur-sm">
-            <span className="w-1.5 h-1.5 rounded-full bg-clay animate-pulse" />
-            <span>The Architecture of Cohesion</span>
+        <div className="relative z-20 py-5 sm:py-6 lg:py-7 px-6 flex flex-col items-center text-center max-w-4xl mx-auto shrink-0">
+          <div className="font-mono text-[11px] font-bold uppercase tracking-[0.18em] text-clay mb-1.5">
+            End-to-End Design Workflow
           </div>
 
-          {/* Main Headline */}
-          <h2 className="font-display text-3xl sm:text-4xl lg:text-[44px] font-bold tracking-tight text-ink dark:text-neutral-100 leading-[1.12] text-balance">
-            Four foundational pillars.{' '}
+          <h2 className="font-display text-2xl sm:text-3xl lg:text-[36px] font-bold tracking-tight text-ink leading-[1.12] text-balance">
+            {headlineLead.map((word, idx) => (
+              <span key={`lead-${idx}`} className="inline-block mr-[0.25em]">
+                {word}
+              </span>
+            ))}
             <span className="text-transparent bg-clip-text bg-gradient-to-r from-clay via-rose-600 to-indigo-600">
-              Zero guesswork.
+              {headlineAccent.map((word, idx) => (
+                <span key={`accent-${idx}`} className="inline-block mr-[0.25em]">
+                  {word}
+                </span>
+              ))}
             </span>
           </h2>
 
-          <p className="mt-4 text-sm sm:text-base text-ink/75 dark:text-neutral-300 font-normal leading-relaxed max-w-2xl mx-auto text-pretty">
-            Most websites feel disjointed because colors, typography, and code are picked in isolation.
-            Studio connects brand personality, perceptual color science, spatial rhythm, and production tokens into one unbroken system.
+          <p className="mt-1.5 text-xs sm:text-sm text-ink/70 font-light leading-relaxed max-w-2xl text-pretty hidden sm:block">
+            Studio connects brand personality, accessible color scales, spatial rhythm, and exports into one unbroken system.
           </p>
+
+          {/* Compact 1-4 Scroll Step Progress Rail */}
+          <div className="mt-3 hidden md:flex items-center gap-1.5" role="tablist" aria-label="Pillar steps">
+            {pillars.map((p) => {
+              const active = activePillar === p.id;
+              return (
+                <button
+                  key={`dot-${p.id}`}
+                  type="button"
+                  role="tab"
+                  aria-selected={active}
+                  onClick={() => scrollToPillar(p.id)}
+                  className={`h-1.5 rounded-full transition-all duration-300 cursor-pointer ${
+                    active ? 'w-7 bg-clay' : 'w-2.5 bg-ink/15 hover:bg-ink/35'
+                  }`}
+                  title={`Jump to ${p.numStr}: ${p.title}`}
+                  aria-label={`Pillar ${p.numStr}: ${p.title}`}
+                />
+              );
+            })}
+          </div>
         </div>
 
-        {/* ======================= INTERACTIVE PILLAR SELECTOR TABS ======================= */}
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 mb-8">
+        {/* ======================= ACCORDION PANELS TRACK ======================= */}
+        <div
+          onMouseLeave={handleTrackMouseLeave}
+          className="dss-accordion-track border-t border-rule"
+        >
           {pillars.map((pillar) => {
-            const isSelected = pillar.id === activePillar;
+            const isActive = activePillar === pillar.id;
             const Icon = pillar.icon;
             return (
-              <button
+              <div
                 key={pillar.id}
-                type="button"
-                onClick={() => setActivePillar(pillar.id)}
-                className={`group relative text-left p-4 sm:p-5 rounded-2xl border transition-all duration-300 cursor-pointer select-none overflow-hidden ${
-                  isSelected
-                    ? 'bg-white dark:bg-neutral-900 shadow-lg shadow-black/[0.04] dark:shadow-black/20 border-clay/50 ring-2 ring-clay/20'
-                    : 'bg-stone-50/70 dark:bg-neutral-900/40 hover:bg-white dark:hover:bg-neutral-900 border-rule dark:border-neutral-800'
-                }`}
+                onMouseEnter={() => handleMouseEnter(pillar.id)}
+                onClick={() => scrollToPillar(pillar.id)}
+                tabIndex={0}
+                onFocus={() => scrollToPillar(pillar.id)}
+                aria-label={`Pillar ${pillar.id}: ${pillar.title}`}
+                className={`dss-accordion-panel ${isActive ? 'is-active' : ''}`}
               >
-                {/* Active Top Gradient Indicator Bar */}
+                {/* Active Left Vertical Indicator Strip */}
                 <div
-                  className={`absolute top-0 left-0 right-0 h-1 bg-gradient-to-r ${pillar.activeGradient} transition-opacity duration-300 ${
-                    isSelected ? 'opacity-100' : 'opacity-0 group-hover:opacity-40'
+                  className={`absolute top-0 bottom-0 left-0 w-1 sm:w-1.5 bg-gradient-to-b ${pillar.activeGradient} transition-opacity duration-500 z-10 ${
+                    isActive ? 'opacity-100' : 'opacity-0'
                   }`}
                 />
 
-                <div className="flex items-center justify-between gap-2 mb-3">
-                  <span
-                    className={`font-mono text-xs font-bold transition-colors ${
-                      isSelected ? 'text-clay dark:text-amber-500' : 'text-neutral-700 dark:text-neutral-400'
-                    }`}
-                  >
-                    0{pillar.id}
-                  </span>
-                  <div
-                    className={`w-7 h-7 rounded-lg flex items-center justify-center transition-all ${
-                      isSelected
-                        ? 'bg-clay/10 text-clay dark:text-amber-400'
-                        : 'bg-black/5 dark:bg-white/5 text-neutral-700 dark:text-neutral-300 group-hover:text-ink'
-                    }`}
-                  >
-                    <Icon className="w-4 h-4" />
-                  </div>
+                {/* Collapsed Vertical Architectural Label */}
+                <div className="dss-vertical-label">
+                  Pillar 0{pillar.id} · {pillar.badge}
                 </div>
 
-                <div className="font-mono text-[10px] font-bold uppercase tracking-wider text-neutral-600 dark:text-neutral-400 mb-1">
-                  {pillar.badge}
+                {/* Collapsed Panel Bottom Step Number */}
+                <div className="dss-collapsed-num">
+                  0{pillar.id}
                 </div>
-                <div className="font-display text-sm sm:text-base font-bold text-ink dark:text-neutral-100 tracking-tight group-hover:text-clay transition-colors line-clamp-1">
-                  {pillar.shortTitle}
-                </div>
-              </button>
-            );
-          })}
-        </div>
 
-        {/* ======================= PILLAR SHOWCASE STAGE ======================= */}
-        <AnimatePresence mode="wait">
-          <motion.div
-            key={currentPillar.id}
-            initial={{ opacity: 0, y: 14 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -14 }}
-            transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
-            className="rounded-3xl border border-rule/80 dark:border-neutral-800 bg-gradient-to-b from-white via-white to-stone-50/60 dark:from-neutral-900 dark:via-neutral-900 dark:to-neutral-950 p-6 sm:p-8 lg:p-10 shadow-xl shadow-black/[0.03] dark:shadow-black/20"
-          >
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
-              {/* Left Column: Architectural Explanation (5 cols) */}
-              <div className="lg:col-span-5 flex flex-col justify-between">
-                <div>
-                  {/* Step Numeral + Pillar Pill */}
-                  <div className="flex items-center gap-3 mb-4">
-                    <span
-                      className="font-display text-5xl sm:text-6xl font-black tracking-tighter leading-none"
-                      style={{ color: currentPillar.activeColor }}
-                    >
-                      {currentPillar.numStr}
-                    </span>
-                    <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-lime-100 dark:bg-lime-950/60 text-lime-900 dark:text-lime-300 font-mono text-[11px] font-bold uppercase tracking-wider border border-lime-400/40">
-                      <CurrentIcon className="w-3.5 h-3.5" />
-                      <span>{currentPillar.badge}</span>
-                    </div>
-                  </div>
-
-                  {/* Title & Subtitle */}
-                  <h3 className="font-display text-2xl sm:text-3xl font-bold tracking-tight text-ink dark:text-neutral-100 leading-snug mb-2">
-                    {currentPillar.title}
-                  </h3>
-                  <div className="font-mono text-xs text-clay dark:text-amber-400 font-semibold mb-4">
-                    {currentPillar.subtitle}
-                  </div>
-
-                  {/* Summary Text */}
-                  <p className="text-sm text-ink/75 dark:text-neutral-300 font-normal leading-relaxed mb-6">
-                    {currentPillar.summary}
-                  </p>
-
-                  {/* Characteristic Badges */}
-                  <div className="flex flex-wrap gap-2 mb-8">
-                    {currentPillar.pills.map((pill) => (
+                {/* Internal Content */}
+                <div className="dss-panel-in">
+                  {/* Left Column: Step Description */}
+                  <div className="dss-step">
+                    <div className="flex items-center gap-3.5 mb-2.5">
                       <span
-                        key={pill}
-                        className="px-3 py-1 rounded-lg bg-stone-100 dark:bg-neutral-800 border border-stone-200/80 dark:border-neutral-700 font-mono text-[11px] font-bold text-ink/80 dark:text-neutral-200 shadow-2xs"
+                        className="dss-num-badge"
+                        style={{ color: pillar.activeColor }}
                       >
-                        {pill}
+                        0{pillar.id}
                       </span>
-                    ))}
-                  </div>
-                </div>
-
-                {/* Primary Action Button & Metric Proof */}
-                <div className="pt-6 border-t border-rule dark:border-neutral-800 flex flex-wrap items-center justify-between gap-4">
-                  <motion.button
-                    whileHover={reduceMotion ? {} : { scale: 1.02 }}
-                    whileTap={reduceMotion ? {} : { scale: 0.98 }}
-                    onClick={onStartNew}
-                    className="inline-flex items-center gap-2.5 px-5 py-3 rounded-xl bg-ink dark:bg-white hover:bg-black dark:hover:bg-neutral-100 text-white dark:text-ink font-sans text-xs sm:text-sm font-bold shadow-md shadow-ink/15 transition-all cursor-pointer"
-                  >
-                    <Sparkles className="w-4 h-4 text-white dark:text-ink" />
-                    <span>Start Studio Flow</span>
-                    <ArrowRight className="w-4 h-4" />
-                  </motion.button>
-
-                  <div className="flex items-center gap-2">
-                    <button
-                      type="button"
-                      onClick={handlePrev}
-                      className="w-8 h-8 rounded-lg border border-rule dark:border-neutral-800 flex items-center justify-center text-neutral-700 dark:text-neutral-300 hover:text-ink hover:border-ink/20 transition-all cursor-pointer"
-                      title="Previous pillar"
-                    >
-                      <ChevronLeft className="w-4 h-4" />
-                    </button>
-                    <span className="font-mono text-xs text-neutral-700 dark:text-neutral-400 font-bold px-1">
-                      {currentPillar.id} / 4
-                    </span>
-                    <button
-                      type="button"
-                      onClick={handleNext}
-                      className="w-8 h-8 rounded-lg border border-rule dark:border-neutral-800 flex items-center justify-center text-neutral-700 dark:text-neutral-300 hover:text-ink hover:border-ink/20 transition-all cursor-pointer"
-                      title="Next pillar"
-                    >
-                      <ChevronRight className="w-4 h-4" />
-                    </button>
-                  </div>
-                </div>
-              </div>
-
-              {/* Right Column: Live Interactive Specimen (7 cols) */}
-              <div className="lg:col-span-7">
-                {/* Pillar 01 Specimen: Calibrated Dials Blueprint */}
-                {currentPillar.id === 1 && (
-                  <div className="p-6 sm:p-7 rounded-2xl bg-stone-50/90 dark:bg-neutral-900/90 border border-rule dark:border-neutral-800 shadow-sm space-y-5">
-                    <div className="flex items-center justify-between pb-3.5 border-b border-rule dark:border-neutral-800">
-                      <div>
-                        <div className="font-mono text-[10px] uppercase font-bold text-clay tracking-wider">
-                          Active System Blueprint
-                        </div>
-                        <div className="font-display text-lg font-bold text-ink dark:text-neutral-100 mt-0.5">
-                          Mediterranean Terracotta & Heritage Serif
-                        </div>
-                      </div>
-                      <span className="text-[11px] font-mono font-bold px-3 py-1 rounded-full bg-lime-100 dark:bg-lime-950/60 text-lime-900 dark:text-lime-300 border border-lime-400/40">
-                        Live Calibration
-                      </span>
-                    </div>
-
-                    <div className="space-y-4">
-                      {/* Interactive Slider 1: Brand Energy */}
-                      <div>
-                        <div className="flex justify-between text-xs font-mono mb-1.5">
-                          <label htmlFor="anatomy-brand-energy" className="text-neutral-700 dark:text-neutral-300 font-medium">Brand Energy</label>
-                          <span className="font-bold text-ink dark:text-neutral-200">
-                            {brandEnergy < 40 ? 'Calm & Contemplative' : brandEnergy < 70 ? 'Balanced Modern' : 'High Energy'} ({brandEnergy}%)
-                          </span>
-                        </div>
-                        <input
-                          id="anatomy-brand-energy"
-                          type="range"
-                          min="10"
-                          max="95"
-                          value={brandEnergy}
-                          onChange={(e) => setBrandEnergy(Number(e.target.value))}
-                          aria-label="Brand Energy"
-                          className="w-full accent-clay cursor-pointer h-2 bg-stone-200/80 dark:bg-neutral-800 rounded-lg"
-                        />
-                      </div>
-
-                      {/* Interactive Slider 2: Craft & Materiality */}
-                      <div>
-                        <div className="flex justify-between text-xs font-mono mb-1.5">
-                          <label htmlFor="anatomy-craft-materiality" className="text-neutral-700 dark:text-neutral-300 font-medium">Craft & Materiality</label>
-                          <span className="font-bold text-ink dark:text-neutral-200">
-                            {craftMateriality > 75 ? 'Organic Artisanal' : 'Precision Minimal'} ({craftMateriality}%)
-                          </span>
-                        </div>
-                        <input
-                          id="anatomy-craft-materiality"
-                          type="range"
-                          min="10"
-                          max="95"
-                          value={craftMateriality}
-                          onChange={(e) => setCraftMateriality(Number(e.target.value))}
-                          aria-label="Craft & Materiality"
-                          className="w-full accent-clay cursor-pointer h-2 bg-stone-200/80 dark:bg-neutral-800 rounded-lg"
-                        />
-                      </div>
-
-                      {/* Interactive Slider 3: Voice & Copywriting */}
-                      <div>
-                        <div className="flex justify-between text-xs font-mono mb-1.5">
-                          <label htmlFor="anatomy-voice-tone" className="text-neutral-700 dark:text-neutral-300 font-medium">Voice & Copywriting</label>
-                          <span className="font-bold text-ink dark:text-neutral-200">
-                            {voiceTone > 70 ? 'Poetic Editorial' : 'Direct & Functional'} ({voiceTone}%)
-                          </span>
-                        </div>
-                        <input
-                          id="anatomy-voice-tone"
-                          type="range"
-                          min="10"
-                          max="95"
-                          value={voiceTone}
-                          onChange={(e) => setVoiceTone(Number(e.target.value))}
-                          aria-label="Voice & Copywriting"
-                          className="w-full accent-clay cursor-pointer h-2 bg-stone-200/80 dark:bg-neutral-800 rounded-lg"
-                        />
+                      <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-stone-100 text-neutral-800 border border-stone-200 font-mono text-[10px] font-bold uppercase tracking-wider">
+                        <Icon className="w-3.5 h-3.5" />
+                        <span>
+                          Pillar 0{pillar.id} · {pillar.badge}
+                        </span>
                       </div>
                     </div>
 
-                    <div className="flex items-center gap-2 text-xs font-mono text-ink/70 dark:text-neutral-300 bg-white dark:bg-neutral-800/80 p-3 rounded-xl border border-rule dark:border-neutral-700">
-                      <Sliders className="w-4 h-4 text-clay shrink-0" />
-                      <span>These brand dials mathematically govern default border-radius, font-scale ratios, and primary saturation in real time.</span>
-                    </div>
-                  </div>
-                )}
+                    <h3 className="font-display text-xl sm:text-2xl lg:text-[28px] font-bold tracking-tight text-ink leading-snug mb-2">
+                      {pillar.title}
+                    </h3>
 
-                {/* Pillar 02 Specimen: Luminance Verification Matrix */}
-                {currentPillar.id === 2 && (
-                  <div className="p-6 sm:p-7 rounded-2xl bg-stone-50/90 dark:bg-neutral-900/90 border border-rule dark:border-neutral-800 shadow-sm space-y-5">
-                    <div className="flex items-center justify-between pb-3.5 border-b border-rule dark:border-neutral-800">
-                      <div>
-                        <div className="font-mono text-[10px] uppercase font-bold text-blue-600 dark:text-blue-400 tracking-wider">
-                          Luminance Verification Matrix
-                        </div>
-                        <div className="font-display text-lg font-bold text-ink dark:text-neutral-100 mt-0.5">
-                          Perceptual Color Ramp: #2563EB
-                        </div>
-                      </div>
-                      <span className="inline-flex items-center gap-1.5 text-[11px] font-mono font-bold px-3 py-1 rounded-full bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800">
-                        <ShieldCheck className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
-                        <span>WCAG 2.2 AA Verified (4.5:1)</span>
-                      </span>
-                    </div>
+                    <p className="text-xs sm:text-sm text-ink/75 font-light leading-relaxed mb-3.5 line-clamp-3">
+                      {pillar.summary}
+                    </p>
 
-                    {/* Calibrated 6-Step Ramps */}
-                    <div className="grid grid-cols-6 gap-2">
-                      {[
-                        { shade: '100', hex: '#DBEAFE', text: 'text-blue-900' },
-                        { shade: '300', hex: '#93C5FD', text: 'text-blue-900' },
-                        { shade: '500', hex: '#3B82F6', text: 'text-white' },
-                        { shade: '600', hex: '#2563EB', text: 'text-white' },
-                        { shade: '800', hex: '#1E40AF', text: 'text-white' },
-                        { shade: '950', hex: '#172554', text: 'text-white' }
-                      ].map((step) => (
-                        <div key={step.shade} className="flex flex-col items-center">
-                          <div
-                            className={`w-full h-12 rounded-xl flex items-center justify-center font-mono text-[10px] font-bold shadow-2xs ${step.text}`}
-                            style={{ backgroundColor: step.hex }}
-                          >
-                            {step.shade}
-                          </div>
-                          <span className="font-mono text-[9px] text-ink/60 dark:text-neutral-400 mt-1.5 font-medium">
-                            {step.hex}
-                          </span>
-                        </div>
+                    <div className="flex flex-wrap gap-1.5 mb-4">
+                      {pillar.pills.map((p) => (
+                        <span
+                          key={p}
+                          className="px-2.5 py-1 rounded-lg bg-stone-100 border border-stone-200/60 font-mono text-[10px] font-bold text-ink/80 shadow-2xs"
+                        >
+                          {p}
+                        </span>
                       ))}
                     </div>
 
-                    {/* Live Component Specimen Button */}
-                    <div className="flex flex-wrap items-center justify-between p-4 rounded-xl bg-white dark:bg-neutral-800/80 border border-rule dark:border-neutral-700 gap-3">
-                      <div>
-                        <div className="text-xs font-bold text-ink dark:text-neutral-100">Automated Contrast Guarantee</div>
-                        <div className="text-[11px] text-ink/60 dark:text-neutral-400 font-mono">Contrast ratio: 7.2:1 against canvas</div>
-                      </div>
-                      <button
-                        type="button"
-                        className="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-sans text-xs font-bold shadow-sm transition-all"
+                    <div className="flex items-center gap-3">
+                      <motion.button
+                        whileHover={reduceMotion ? {} : { scale: 1.02 }}
+                        whileTap={reduceMotion ? {} : { scale: 0.97 }}
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          onStartNew();
+                        }}
+                        className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-ink hover:bg-black text-white font-sans text-xs font-bold shadow-sm transition-all cursor-pointer"
                       >
-                        Confirm Transaction
-                      </button>
-                    </div>
-                  </div>
-                )}
-
-                {/* Pillar 03 Specimen: Fluid Typography Ladder */}
-                {currentPillar.id === 3 && (
-                  <div className="p-6 sm:p-7 rounded-2xl bg-stone-50/90 dark:bg-neutral-900/90 border border-rule dark:border-neutral-800 shadow-sm space-y-4">
-                    <div className="flex items-center justify-between pb-3 border-b border-rule dark:border-neutral-800">
-                      <span className="font-mono text-xs text-purple-600 dark:text-purple-400 font-bold uppercase tracking-wider">
-                        Fluid Modular Scale (1.250 Major Third)
-                      </span>
-                      <span className="font-mono text-[10px] bg-purple-50 dark:bg-purple-950/60 text-purple-700 dark:text-purple-300 px-2.5 py-0.5 rounded-full font-bold border border-purple-200 dark:border-purple-800">
-                        clamp() Active
+                        <Sparkles className="w-3.5 h-3.5 text-white/90" />
+                        <span>Start Studio Flow</span>
+                        <ArrowRight className="w-3.5 h-3.5" />
+                      </motion.button>
+                      <span className="font-mono text-[10px] text-ink/75 hidden sm:inline">
+                        {pillar.metricLabel}
                       </span>
                     </div>
-
-                    <div className="space-y-3">
-                      <div className="flex items-baseline justify-between border-b border-stone-200/60 dark:border-neutral-800 pb-2">
-                        <span className="text-2xl sm:text-3xl font-bold tracking-tight text-ink dark:text-neutral-100 font-serif">
-                          Cormorant Display Title
-                        </span>
-                        <span className="font-mono text-xs text-ink/60 dark:text-neutral-400 font-bold">clamp(2rem, 3.8vw, 3rem)</span>
-                      </div>
-                      <div className="flex items-baseline justify-between border-b border-stone-200/60 dark:border-neutral-800 pb-2">
-                        <span className="text-lg sm:text-xl font-bold tracking-tight text-ink dark:text-neutral-100 font-sans">
-                          Section Heading Level 1
-                        </span>
-                        <span className="font-mono text-xs text-ink/60 dark:text-neutral-400 font-bold">clamp(1.4rem, 2.4vw, 2rem)</span>
-                      </div>
-                      <div className="flex items-baseline justify-between border-b border-stone-200/60 dark:border-neutral-800 pb-2">
-                        <span className="text-sm sm:text-base font-semibold tracking-tight text-ink dark:text-neutral-100 font-sans">
-                          Subheading Level 2 (Lato Body)
-                        </span>
-                        <span className="font-mono text-xs text-ink/60 dark:text-neutral-400 font-bold">clamp(1.1rem, 1.8vw, 1.4rem)</span>
-                      </div>
-                      <p className="text-xs text-ink/75 dark:text-neutral-300 italic pt-1">
-                        "Deliberate typography scale ratios establish natural cognitive rhythm without arbitrary manual pixel overrides."
-                      </p>
-                    </div>
                   </div>
-                )}
 
-                {/* Pillar 04 Specimen: Token Engine Code Terminal */}
-                {currentPillar.id === 4 && (
-                  <div className="rounded-2xl border border-stone-800 bg-[#0A0D14] text-white shadow-lg overflow-hidden font-mono text-xs">
-                    <div className="flex items-center justify-between px-4 py-3 bg-white/5 border-b border-white/10">
-                      <div className="flex items-center gap-2">
-                        <span className="w-2.5 h-2.5 rounded-full bg-rose-500/90" />
-                        <span className="w-2.5 h-2.5 rounded-full bg-amber-500/90" />
-                        <span className="w-2.5 h-2.5 rounded-full bg-emerald-500/90" />
-                        <span className="ml-2 text-xs text-white/80 font-bold">tailwind.theme.css</span>
+                  {/* Right Column: Visual Specimen Card */}
+                  <div className="dss-specimen">
+                    {/* Pillar 01 Specimen */}
+                    {pillar.id === 1 && (
+                      <div className="p-5 sm:p-6 rounded-2xl bg-stone-50/80 border border-rule shadow-xs space-y-4 backdrop-blur-md">
+                        <div className="pb-3 border-b border-rule">
+                          <div className="font-mono text-[10px] uppercase font-bold text-clay tracking-wider">
+                            Active System Blueprint
+                          </div>
+                          <div className="font-display text-base font-bold text-ink mt-0.5">
+                            Mediterranean Terracotta &amp; Heritage Serif
+                          </div>
+                        </div>
+
+                        <div className="space-y-3">
+                          <div>
+                            <div className="flex justify-between text-xs font-mono mb-1">
+                              <span className="text-ink/75">Brand Energy</span>
+                              <span className="font-bold text-ink">Calm &amp; Contemplative (35%)</span>
+                            </div>
+                            <div className="w-full h-1.5 rounded-full bg-stone-200/60 overflow-hidden">
+                              <div className="h-full rounded-full bg-clay w-[35%]" />
+                            </div>
+                          </div>
+
+                          <div>
+                            <div className="flex justify-between text-xs font-mono mb-1">
+                              <span className="text-ink/75">Craft &amp; Materiality</span>
+                              <span className="font-bold text-ink">Organic Artisanal (90%)</span>
+                            </div>
+                            <div className="w-full h-1.5 rounded-full bg-stone-200/60 overflow-hidden">
+                              <div className="h-full rounded-full bg-clay w-[90%]" />
+                            </div>
+                          </div>
+
+                          <div>
+                            <div className="flex justify-between text-xs font-mono mb-1">
+                              <span className="text-ink/75">Voice &amp; Copywriting</span>
+                              <span className="font-bold text-ink">Poetic Editorial (80%)</span>
+                            </div>
+                            <div className="w-full h-1.5 rounded-full bg-stone-200/60 overflow-hidden">
+                              <div className="h-full rounded-full bg-clay w-[80%]" />
+                            </div>
+                          </div>
+                        </div>
+
+                        <div className="text-[11px] font-mono text-ink/75 bg-white/70 p-2.5 rounded-xl border border-rule">
+                          In Studio, these dials govern corner radius, typography scale ratios, and primary saturation.
+                        </div>
                       </div>
-                      <button
-                        type="button"
-                        onClick={handleCopyCode}
-                        className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-white/10 hover:bg-white/20 text-white/90 text-[11px] font-sans font-medium transition-all cursor-pointer"
-                      >
-                        {copiedCode ? <Check className="w-3.5 h-3.5 text-emerald-400" /> : <Copy className="w-3.5 h-3.5" />}
-                        <span>{copiedCode ? 'Copied' : 'Copy Theme'}</span>
-                      </button>
-                    </div>
-                    <div className="p-5 overflow-x-auto text-emerald-300 text-xs leading-relaxed">
-                      <pre>
-                        <code>{`@theme {
-  --color-brand-primary: var(--color-clay, #B7410E);
-  --color-brand-accent: #2563EB;
+                    )}
+
+                    {/* Pillar 02 Specimen */}
+                    {pillar.id === 2 && (
+                      <div className="p-5 sm:p-6 rounded-2xl bg-stone-50/80 border border-rule shadow-xs space-y-4 backdrop-blur-md">
+                        <div className="flex items-center justify-between pb-3 border-b border-rule gap-2 flex-wrap">
+                          <div>
+                            <div className="font-mono text-[10px] uppercase font-bold text-blue-700 tracking-wider">
+                              Luminance Verification Matrix
+                            </div>
+                            <div className="font-display text-base font-bold text-ink mt-0.5">
+                              Primary Token Ramp: #2563EB
+                            </div>
+                          </div>
+                          <span className="inline-flex items-center gap-1 text-[11px] font-mono font-bold px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200">
+                            <ShieldCheck className="w-3.5 h-3.5 text-emerald-700" />
+                            <span>4.5:1 AA Verified</span>
+                          </span>
+                        </div>
+
+                        <div className="grid grid-cols-6 gap-1.5">
+                          {[
+                            { shade: '100', hex: '#DBEAFE', text: 'text-blue-950' },
+                            { shade: '300', hex: '#93C5FD', text: 'text-blue-950' },
+                            { shade: '500', hex: '#3B82F6', text: 'text-slate-950' },
+                            { shade: '600', hex: '#2563EB', text: 'text-white' },
+                            { shade: '800', hex: '#1E40AF', text: 'text-white' },
+                            { shade: '950', hex: '#172554', text: 'text-white' }
+                          ].map((step) => (
+                            <div key={step.shade} className="flex flex-col items-center">
+                              <div
+                                className={`w-full h-10 rounded-lg flex items-center justify-center font-mono text-[9px] font-bold ${step.text}`}
+                                style={{ backgroundColor: step.hex }}
+                              >
+                                {step.shade}
+                              </div>
+                              <span className="font-mono text-[8px] text-neutral-700 mt-1">{step.hex}</span>
+                            </div>
+                          ))}
+                        </div>
+
+                        <div className="flex items-center justify-between p-3 rounded-xl bg-white/70 border border-rule">
+                          <span className="text-xs font-bold text-ink">Live Component Specimen:</span>
+                          <span className="px-3.5 py-1.5 rounded-lg bg-blue-600 text-white font-sans text-xs font-bold shadow-2xs">
+                            Confirm Order
+                          </span>
+                        </div>
+                      </div>
+                    )}
+
+                    {/* Pillar 03 Specimen */}
+                    {pillar.id === 3 && (
+                      <div className="p-5 sm:p-6 rounded-2xl bg-stone-50/80 border border-rule shadow-xs space-y-3 backdrop-blur-md">
+                        <div className="flex items-center justify-between pb-2.5 border-b border-rule gap-2">
+                          <span className="font-mono text-xs text-purple-700 font-bold uppercase tracking-wider">
+                            Fluid Scale Ladder (1.250 Major Third)
+                          </span>
+                          <span className="font-mono text-[10px] bg-purple-50 text-purple-800 px-2 py-0.5 rounded-md font-bold">
+                            Fluid clamp()
+                          </span>
+                        </div>
+
+                        <div className="space-y-2 font-luxury">
+                          <div className="flex items-baseline justify-between border-b border-stone-200/40 pb-1.5">
+                            <span className="text-2xl font-bold tracking-tight text-ink font-cormorant">
+                              Cormorant Garamond Display
+                            </span>
+                            <span className="font-mono text-[10px] text-ink/75">39px</span>
+                          </div>
+                          <div className="flex items-baseline justify-between border-b border-stone-200/40 pb-1.5">
+                            <span className="text-lg font-bold tracking-tight text-ink">
+                              Section Heading Level 1
+                            </span>
+                            <span className="font-mono text-[10px] text-ink/75">31px</span>
+                          </div>
+                          <div className="flex items-baseline justify-between border-b border-stone-200/40 pb-1.5">
+                            <span className="text-sm font-semibold tracking-tight text-ink">
+                              Subheading Level 2 (Lato Body)
+                            </span>
+                            <span className="font-mono text-[10px] text-ink/75">25px</span>
+                          </div>
+                          <p className="text-xs text-ink/75 italic pt-0.5">
+                            "Premium typography adds lasting value to your brand."
+                          </p>
+                        </div>
+                      </div>
+                    )}
+
+                    {/* Pillar 04 Specimen */}
+                    {pillar.id === 4 && (
+                      <div className="rounded-2xl border border-stone-800 bg-[#0A0D14] text-white shadow-md overflow-hidden font-mono text-xs">
+                        <div className="flex items-center justify-between px-4 py-2 bg-white/5 border-b border-white/10">
+                          <div className="flex items-center gap-1.5">
+                            <span className="w-2 h-2 rounded-full bg-rose-500/80" />
+                            <span className="w-2 h-2 rounded-full bg-amber-500/80" />
+                            <span className="w-2 h-2 rounded-full bg-emerald-500/80" />
+                            <span className="ml-1 text-[11px] text-white/80">theme.css</span>
+                          </div>
+                          <span className="text-[10px] text-emerald-300 bg-emerald-950/80 px-2 py-0.5 rounded border border-emerald-800">
+                            Synced Output
+                          </span>
+                        </div>
+                        <div className="p-4 overflow-x-auto text-emerald-300 text-[11px] leading-relaxed">
+                          <pre>
+                            <code>{`@theme {
+  --color-brand-primary: var(--color-clay);
+  --color-brand-accent: #F59E0B;
   --font-display: "Fraunces", serif;
   --font-body: "Plus Jakarta Sans", sans-serif;
   --radius-card: 16px;
-  --shadow-editorial: 0 20px 40px -15px rgba(0, 0, 0, 0.08);
 }`}</code>
-                      </pre>
-                    </div>
-                    <div className="px-5 py-2.5 bg-white/[0.02] border-t border-white/5 flex items-center justify-between text-[11px] text-white/50">
-                      <span>Syncs 100% with CSS Variables & JSON Design Tokens</span>
-                      <span className="text-emerald-400 font-bold">● Production Ready</span>
-                    </div>
+                          </pre>
+                        </div>
+                      </div>
+                    )}
                   </div>
-                )}
+                </div>
               </div>
-            </div>
-          </motion.div>
-        </AnimatePresence>
+            );
+          })}
+        </div>
       </div>
     </section>
   );

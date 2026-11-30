@@ -48,10 +48,6 @@ import { LiveWebsitePreview } from '../preview/LiveWebsitePreview';
 import { ALL_SHOWCASE_PRESETS, ShowcasePreset } from '../../data/showcasePresets';
 import { WIZARD_STEPS } from '../common/WizardNav';
 import { importProjectFromJson } from '../../utils/storage';
-// Lazy-load Three.js canvas to keep initial landing bundle < 250KB and support low-power devices
-const Interactive3DCanvas = React.lazy(() =>
-  import('../common/Interactive3DCanvas').then(m => ({ default: m.Interactive3DCanvas }))
-);
 import { DesignSystemAnatomy } from './DesignSystemAnatomy';
 import { StudioFooter } from './StudioFooter';
 
@@ -82,7 +78,7 @@ const DECISIONS = [
     icon: Type,
     accent: 'from-blue-500/10 to-indigo-500/10 text-indigo-600 border-indigo-200/60',
     iconColor: 'text-indigo-600',
-    title: '5 modular pairings',
+    title: '14 modular pairings',
     badge: 'modular scale',
   },
   {
@@ -168,28 +164,28 @@ const DELIVERABLES = [
   {
     id: 'tokens-pkg',
     numStr: '04',
-    kicker: 'ZIP · 4 files',
+    kicker: 'ZIP · 13 formats',
     title: 'Developer Token Package',
     category: 'Token Package',
-    detail: 'JSON + CSS + Tailwind + TS',
+    detail: 'DTCG + CSS + Tailwind + TS + Figma',
     year: '2025',
     format: 'Multi-Format Token ZIP',
-    body: 'JSON design tokens, CSS custom properties, a Tailwind theme config and TypeScript constants.',
-    badge: 'Engineers & Monorepo',
-    specimens: ['tokens.json (W3C standard)', 'theme.css (Variables)', 'tailwind.config.ts', 'design-tokens.ts'],
+    body: 'W3C DTCG JSON design tokens, CSS custom properties, Tailwind v3/v4 configs, Figma Variables, and TypeScript constants.',
+    badge: 'Developer Handoff',
+    specimens: ['tokens.json (Design Tokens)', 'theme.css (Tailwind)', 'tokens.scss & CSS vars', 'tokens.ts (Typed Constants)'],
   },
   {
-    id: 'nextjs-starter',
+    id: 'vite-starter',
     numStr: '05',
-    kicker: 'ZIP · Next.js 15',
-    title: 'Next.js Project Starter',
-    category: 'Next.js Starter',
-    detail: 'App Router · React 19',
+    kicker: 'ZIP · Full Starter Kit',
+    title: 'Website Starter Kit',
+    category: 'UI & Code Starter',
+    detail: 'Components · Styles · Fonts',
     year: '2025',
-    format: 'Production Next.js Template',
-    body: 'A complete App Router project, with layout, page, globals and Tailwind config, pre-loaded with your system.',
-    badge: 'Turnkey Launch',
-    specimens: ['Next.js 15 App Router', 'React 19 Concurrent Mode', 'Zero-CSS-Debt Config', 'Production SEO Ready'],
+    format: 'Production Starter ZIP',
+    body: 'A complete starter bundle with all 13 token formats, self-hosted fonts CSS, accessible UI components (Button, Card, Input, Badge), and a contrast verification report.',
+    badge: 'Ready to Launch',
+    specimens: ['All 13 Token Formats', 'Accessible UI Components', 'Self-Hosted Fonts CSS', 'Contrast Audit Report'],
   },
 ];
 
@@ -238,8 +234,8 @@ export const CATEGORY_TABS: CategoryTabItem[] = [
     label: 'Commerce',
     icon: ShoppingBag,
     flagshipId: 'ecommerce',
-    brand: 'AETHER Sound & Precision Gear',
-    tagline: 'High-conversion physical & artisan drops',
+    brand: 'Komorebi Ceramics',
+    tagline: 'Hand-thrown stoneware & tactile pottery',
     description: 'Dynamic shopping cart, lookbooks, tactile merchandise matrices, and responsive checkout.'
   },
   {
@@ -247,17 +243,17 @@ export const CATEGORY_TABS: CategoryTabItem[] = [
     label: 'Education',
     icon: GraduationCap,
     flagshipId: 'education-platform',
-    brand: 'AURELIA Research Scholar Institute',
-    tagline: 'Global research labs & academic fellows',
-    description: 'Active cohort announcements, research group recruiting, curriculum syllabus, and faculty directory.'
+    brand: 'Praxis Systems Academy',
+    tagline: 'Cohort-based systems engineering & distributed architecture',
+    description: 'Curriculum disciplines, research fellowship tracks, faculty directory, and admissions FAQ.'
   },
   {
     id: 'saas',
     label: 'SaaS',
     icon: Cpu,
     flagshipId: 'saas-product',
-    brand: 'APEX Autonomous Mathematical Runtime',
-    tagline: 'Sub-millisecond AI & distributed compute',
+    brand: 'Synapse Data Flow',
+    tagline: 'Zero-downtime telemetry & schema pipelines',
     description: 'Interactive code telemetry, real-time metrics row, API documentation tabs, and pricing tiers.'
   },
   {
@@ -265,8 +261,8 @@ export const CATEGORY_TABS: CategoryTabItem[] = [
     label: 'Architecture',
     icon: Building2,
     flagshipId: 'real-estate',
-    brand: 'ATELIER MONOLITH Spatial Architecture',
-    tagline: 'Raw stone materiality & spatial monographs',
+    brand: 'Aura Luxury Properties',
+    tagline: 'Architectural estates & mid-century icons',
     description: 'Spatial proportions, architectural grid systems, project case studies, and material palettes.'
   },
   {
@@ -274,8 +270,8 @@ export const CATEGORY_TABS: CategoryTabItem[] = [
     label: 'Finance',
     icon: Landmark,
     flagshipId: 'fintech',
-    brand: 'STRATA Wealth & Global Treasury',
-    tagline: 'Institutional liquidity & quantitative security',
+    brand: 'Moneta API Pay',
+    tagline: 'Programmable multi-currency settlement & treasury',
     description: 'Live treasury yield indicators, multi-asset security proofs, cryptographic audits, and compliance.'
   },
   {
@@ -283,8 +279,8 @@ export const CATEGORY_TABS: CategoryTabItem[] = [
     label: 'Hospitality',
     icon: UtensilsCrossed,
     flagshipId: 'restaurant',
-    brand: 'SANCTUARY Reserve & Alpine Pavilions',
-    tagline: 'Michelin gastronomy & private retreats',
+    brand: 'Savor & Embers Hearth',
+    tagline: 'Wood-fired gastronomy & natural wines',
     description: 'Seasonal tasting menus, concierge table booking, estate amenities, and sommelier cellars.'
   },
   {
@@ -292,8 +288,8 @@ export const CATEGORY_TABS: CategoryTabItem[] = [
     label: 'Portfolio',
     icon: LayoutGrid,
     flagshipId: 'creative-portfolio',
-    brand: 'STUDIO VORTEX Design & Direction',
-    tagline: 'Selected Cannes Lion & D&AD monographs',
+    brand: 'Studio Vektor',
+    tagline: 'Generative 3D art direction & brand identities',
     description: 'Full-bleed project galleries, creative direction archives, client rosters, and interactive reels.'
   },
   {
@@ -301,8 +297,8 @@ export const CATEGORY_TABS: CategoryTabItem[] = [
     label: 'Publishing',
     icon: BookOpen,
     flagshipId: 'blog-editorial',
-    brand: 'CHRONICLE Journal of Ideas & Culture',
-    tagline: 'Long-form essays & intellectual criticism',
+    brand: 'The Monograph',
+    tagline: 'Critical essays on computing & calm tech',
     description: 'Optimal 65ch reading rhythms, author monographs, curated issue releases, and newsletter archives.'
   }
 ];
@@ -319,10 +315,22 @@ export const LandingPage: React.FC<LandingPageProps> = ({
   const [activeCategory, setActiveCategory] = useState<CategoryId | 'All'>('commerce');
   const [hoveredDeliverableId, setHoveredDeliverableId] = useState<string | null>(null);
   const [mousePos, setMousePos] = useState<{ x: number; y: number }>({ x: 0, y: 0 });
-  const [architectureTab, setArchitectureTab] = useState<'tokens' | '3d'>('tokens');
   const [importError, setImportError] = useState<string | null>(null);
   const dropdownRef = useRef<HTMLDivElement>(null);
+  const heroVideoRef = useRef<HTMLVideoElement>(null);
   const reduceMotion = useReducedMotion();
+
+  useEffect(() => {
+    const video = heroVideoRef.current;
+    if (!video) return;
+    if (reduceMotion) {
+      video.pause();
+    } else {
+      video.play().catch(() => {
+        // Autoplay policy fallback
+      });
+    }
+  }, [reduceMotion]);
 
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
@@ -410,32 +418,69 @@ export const LandingPage: React.FC<LandingPageProps> = ({
   });
 
   return (
-    <div className="min-h-screen w-full overflow-x-hidden bg-paper font-sans text-ink antialiased">
+    <div className="min-h-screen w-full overflow-x-clip bg-paper font-sans text-ink antialiased">
       {/* =============================== HERO =============================== */}
-      <section className="border-b border-rule">
-        <div className="mx-auto max-w-7xl px-6 pt-14 pb-12 lg:pt-24 lg:pb-20">
-          <div className="grid gap-12 lg:grid-cols-12 lg:gap-14">
-            {/* Copy — Luxury Founder-First Hero Component */}
+      <section className="relative border-b border-rule overflow-hidden bg-[#ECE8DD] dark:bg-[#0B0C0F] min-h-[540px] lg:min-h-[650px] flex items-center shadow-[0_18px_42px_-24px_rgba(24,22,19,0.22)]">
+        {/* Ambient Editorial Hero Background Video (hero 1.mp4) */}
+        <video
+          ref={heroVideoRef}
+          src="/videos/hero-bg.mp4"
+          autoPlay={!reduceMotion}
+          muted
+          loop
+          playsInline
+          preload="metadata"
+          aria-hidden="true"
+          className="absolute inset-0 w-full h-full object-cover object-[78%_34%] lg:object-[72%_32%] scale-[1.03] contrast-[1.09] saturate-[1.18] brightness-[0.96] dark:brightness-[0.72] dark:contrast-[1.15] dark:saturate-[1.1] pointer-events-none select-none transition-[filter] duration-300"
+        />
+
+        {/* Mobile Readability Veil */}
+        <div
+          aria-hidden="true"
+          className="absolute inset-0 pointer-events-none bg-[#F6F4EE]/72 dark:bg-[#0B0C0F]/82 lg:bg-transparent lg:dark:bg-transparent"
+        />
+
+        {/* Editorial Left-to-Right Scrim (adapts smoothly between Light & Dark Studio themes) */}
+        <div
+          aria-hidden="true"
+          className="hidden lg:block absolute inset-0 pointer-events-none"
+          style={{
+            background:
+              'linear-gradient(92deg, rgba(var(--hero-scrim-rgb), 0.96) 0%, rgba(var(--hero-scrim-rgb), 0.88) 34%, rgba(var(--hero-scrim-rgb), 0.48) 50%, rgba(var(--hero-scrim-rgb), 0.06) 66%, rgba(var(--hero-scrim-rgb), 0) 78%)',
+          }}
+        />
+
+        {/* Studio Perimeter Vignette & Soft Inner Depth Shadow */}
+        <div
+          aria-hidden="true"
+          className="absolute inset-0 pointer-events-none"
+          style={{
+            background:
+              'radial-gradient(110% 95% at 68% 42%, transparent 45%, rgba(24,22,19,0.14) 100%)',
+            boxShadow:
+              'inset 0 14px 34px -18px rgba(24,22,19,0.22), inset 0 -28px 46px -22px rgba(24,22,19,0.18)',
+          }}
+        />
+
+        {/* Subtle Bottom Transition Feather */}
+        <div
+          aria-hidden="true"
+          className="absolute inset-x-0 bottom-0 h-20 pointer-events-none bg-gradient-to-t from-paper/75 via-paper/20 to-transparent"
+        />
+
+        <div className="relative z-10 mx-auto max-w-7xl w-full px-6 py-16 lg:py-24">
+          <div className="grid gap-12 lg:grid-cols-12 items-center">
+            {/* Copy — Editorial E-Commerce Hero */}
             <motion.div
-              initial={{ opacity: 0, y: 18 }}
+              initial={reduceMotion ? false : { opacity: 0, y: 18 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.7, ease: [0.16, 1, 0.3, 1] }}
               className="lg:col-span-7"
             >
-              {/* Product Badge Pill */}
-              <div className="inline-flex items-center gap-3 px-3.5 py-1.5 rounded-full bg-white/90 border border-ink/10 shadow-xs hover:border-clay/40 transition-all group backdrop-blur-md mb-2">
-                <div className="w-5 h-5 rounded-md bg-gradient-to-tr from-amber-500/20 via-rose-500/20 to-clay/20 p-0.5 flex items-center justify-center shrink-0">
-                  <img src="/icon.png" alt="D" className="w-full h-full object-contain rounded-sm drop-shadow-2xs" />
-                </div>
-                <div className="flex items-center gap-2">
-                  <span className="text-[11px] font-bold tracking-[0.16em] uppercase text-ink">
-                    Design System Studio
-                  </span>
-                  <span className="w-1 h-1 rounded-full bg-ink/25" />
-                  <span className="text-[10px] font-bold text-clay bg-clay-wash px-2 py-0.5 rounded-full border border-clay/15">
-                    Founder-First
-                  </span>
-                </div>
+              {/* Subtle Product Eyebrow */}
+              <div className="inline-flex items-center gap-2 h-6 text-[11px] font-mono font-bold tracking-[0.18em] uppercase text-ink/75 mb-2">
+                <img src="/icon-transparent.png" alt="Design System Studio" className="w-4 h-4 object-contain" />
+                <span>Design System Studio</span>
               </div>
 
               {/* Main Headline — Luxury Bold & Editorial Italic Contrast */}
@@ -447,40 +492,24 @@ export const LandingPage: React.FC<LandingPageProps> = ({
               </h1>
 
               {/* Subtitle in refined prose */}
-              <p className="mt-4 max-w-xl text-base sm:text-lg leading-relaxed text-ink/75 font-normal text-pretty">
+              <p className="mt-4 max-w-xl text-base sm:text-lg leading-relaxed text-ink/85 font-normal text-pretty drop-shadow-[0_1px_1px_rgba(246,244,238,0.85)] dark:drop-shadow-none">
                 Transform your brand vision into mathematical design tokens, accessible components, and production-ready code in 11 guided decisions.
               </p>
-
-              {/* Value Highlight Pills */}
-              <div className="mt-6 grid grid-cols-1 sm:grid-cols-3 gap-2.5 max-w-xl">
-                <div className="flex items-center gap-2.5 px-3 py-2 rounded-xl bg-white/80 border border-rule/80 text-xs text-ink/75 font-semibold shadow-2xs">
-                  <span className="w-2 h-2 rounded-full bg-emerald-500 shrink-0" />
-                  <span>Live Website Render</span>
-                </div>
-                <div className="flex items-center gap-2.5 px-3 py-2 rounded-xl bg-white/80 border border-rule/80 text-xs text-ink/75 font-semibold shadow-2xs">
-                  <span className="w-2 h-2 rounded-full bg-blue-500 shrink-0" />
-                  <span>11 Guided Steps</span>
-                </div>
-                <div className="flex items-center gap-2.5 px-3 py-2 rounded-xl bg-white/80 border border-rule/80 text-xs text-ink/75 font-semibold shadow-2xs">
-                  <span className="w-2 h-2 rounded-full bg-amber-500 shrink-0" />
-                  <span>Universal Tokens</span>
-                </div>
-              </div>
 
               {/* CTA Actions */}
               <div className="mt-8 flex flex-wrap items-center gap-4">
                 <button
                   onClick={onStartNew}
-                  className="group relative inline-flex items-center gap-3 rounded-xl bg-gradient-to-r from-clay via-clay to-clay-deep px-7 py-3.5 text-sm font-bold text-white shadow-lg shadow-clay/25 hover:shadow-xl hover:shadow-clay/35 hover:-translate-y-0.5 active:translate-y-0 active:scale-[0.98] transition-all duration-200 cursor-pointer overflow-hidden font-sans tracking-wide"
+                  className="group relative inline-flex items-center gap-3 rounded-xl bg-gradient-to-r from-clay via-clay to-clay-deep px-7 py-3.5 text-sm font-bold text-white shadow-[0_14px_30px_-8px_rgba(180,83,42,0.38)] hover:shadow-[0_18px_36px_-8px_rgba(180,83,42,0.48)] hover:-translate-y-0.5 active:translate-y-0 active:scale-[0.98] transition-all duration-200 cursor-pointer overflow-hidden font-sans tracking-wide"
                 >
-                  <Sparkles className="w-4 h-4 text-white/90 animate-pulse" />
+                  <Sparkles className="w-4 h-4 text-white/90" />
                   <span>Start designing</span>
                   <ArrowRight className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-1" />
                 </button>
 
                 {/* Secondary Action: Split-Chamber Import JSON / Tokens Button */}
                 <label
-                  className="group relative inline-flex items-stretch rounded-xl border border-ink/20 bg-white/95 hover:bg-stone-50 text-ink shadow-2xs hover:shadow-xs hover:border-ink/35 transition-all duration-200 active:scale-[0.98] cursor-pointer overflow-hidden font-sans text-sm font-bold shrink-0"
+                  className="group relative inline-flex items-stretch rounded-xl border border-ink/20 bg-white/95 hover:bg-stone-50 text-ink shadow-[0_10px_24px_-10px_rgba(24,22,19,0.16)] hover:shadow-[0_14px_28px_-10px_rgba(24,22,19,0.22)] hover:border-ink/35 transition-all duration-200 active:scale-[0.98] cursor-pointer overflow-hidden font-sans text-sm font-bold shrink-0 backdrop-blur-md"
                   title="Upload an existing Design System JSON tokens package"
                 >
                   {/* Left Chamber: Upload SVG */}
@@ -513,179 +542,104 @@ export const LandingPage: React.FC<LandingPageProps> = ({
               </div>
             </motion.div>
 
-            {/* What you decide — Re-engineered Founder Architecture Board */}
-            <Reveal className="lg:col-span-5 lg:pt-0">
-              <div className="relative rounded-2xl border border-ink/10 bg-gradient-to-b from-white via-white to-stone-50/80 p-5 sm:p-6 shadow-xl shadow-ink/[0.04] backdrop-blur-md overflow-hidden">
-                {/* Ambient Soft Glows */}
-                <div
-                  aria-hidden="true"
-                  className="absolute -top-16 -right-16 w-56 h-56 bg-gradient-to-br from-amber-400/15 via-rose-400/10 to-transparent rounded-full blur-3xl pointer-events-none"
-                />
-                <div
-                  aria-hidden="true"
-                  className="absolute -bottom-16 -left-16 w-48 h-48 bg-gradient-to-tr from-blue-400/15 via-clay/10 to-transparent rounded-full blur-3xl pointer-events-none"
-                />
+            {/* Open Right Showcase Column letting the Hero Video artwork shine */}
+            <div className="hidden lg:block lg:col-span-5 min-h-[280px]" aria-hidden="true" />
+          </div>
+        </div>
+      </section>
 
-                {/* Card Title & Value Proposition + 3D Mode Switcher */}
-                <div className="relative flex items-center justify-between gap-3">
-                  <div>
-                    <h3 className="font-display text-lg sm:text-xl font-bold text-ink tracking-tight">
-                      What You Decide
-                    </h3>
-                    <p className="mt-1 text-xs text-ink/75 leading-relaxed">
-                      Six core dimensions in tokens & real-time 3D spatial models.
-                    </p>
-                  </div>
-                  <div className="flex items-center gap-1 p-1 bg-stone-100 rounded-lg border border-rule/60 text-[11px] font-semibold shrink-0">
-                    <button
-                      type="button"
-                      onClick={() => setArchitectureTab('tokens')}
-                      className={`px-2.5 py-1 rounded-md transition-all cursor-pointer ${architectureTab === 'tokens'
-                          ? 'bg-white text-ink shadow-2xs font-bold'
-                          : 'text-ink/75 hover:text-ink'
-                        }`}
+      {/* ==================== WHAT YOU DECIDE ==================== */}
+      <section className="border-b border-rule bg-paper py-10 lg:py-14">
+        <div className="mx-auto max-w-7xl px-6">
+          <Reveal>
+            <div className="relative rounded-2xl border border-ink/10 bg-gradient-to-b from-white via-white to-stone-50/80 dark:from-[#14161c] dark:via-[#14161c] dark:to-[#101217] p-5 sm:p-6 shadow-xl shadow-ink/[0.04] backdrop-blur-md overflow-hidden">
+              {/* Ambient Soft Glows */}
+              <div
+                aria-hidden="true"
+                className="absolute -top-16 -right-16 w-56 h-56 bg-gradient-to-br from-amber-400/15 via-rose-400/10 to-transparent rounded-full blur-3xl pointer-events-none"
+              />
+              <div
+                aria-hidden="true"
+                className="absolute -bottom-16 -left-16 w-48 h-48 bg-gradient-to-tr from-blue-400/15 via-clay/10 to-transparent rounded-full blur-3xl pointer-events-none"
+              />
+
+              {/* Card Title & Value Proposition */}
+              <div className="relative">
+                <h3 className="font-display text-lg sm:text-xl font-bold text-ink tracking-tight">
+                  What You Decide
+                </h3>
+                <p className="mt-1 text-xs text-ink/75 leading-relaxed">
+                  Six core dimensions across colour, typography, rhythm, components, imagery, and accessibility.
+                </p>
+              </div>
+
+              {/* Decision Dimension Rows — Responsive Grid */}
+              <div className="relative mt-4 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2.5">
+                {DECISIONS.map((item) => {
+                  const Icon = item.icon;
+                  return (
+                    <div
+                      key={item.id}
+                      className="group relative flex items-center justify-between gap-3 p-3 rounded-xl border border-rule/70 bg-white/70 dark:bg-[#191b22]/90 hover:bg-white dark:hover:bg-[#20232d] hover:border-ink/20 hover:shadow-xs transition-all duration-200"
                     >
-                      Tokens
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => setArchitectureTab('3d')}
-                      className={`flex items-center gap-1.5 px-2.5 py-1 rounded-md transition-all cursor-pointer ${architectureTab === '3d'
-                          ? 'bg-white text-ink shadow-2xs font-bold'
-                          : 'text-ink/75 hover:text-ink'
-                        }`}
-                      title="Explore in real-time interactive 3D WebGL space"
-                    >
-                      <span className="w-1.5 h-1.5 rounded-full bg-clay animate-pulse" />
-                      <span>3D Space</span>
-                    </button>
-                  </div>
-                </div>
-
-                {architectureTab === '3d' ? (
-                  <div className="relative mt-4 h-[330px] rounded-xl border border-ink/10 bg-gradient-to-b from-stone-950 via-stone-900 to-stone-950 overflow-hidden flex flex-col justify-between p-3.5 shadow-inner">
-                    {reduceMotion ? (
-                      <div className="absolute inset-0 flex flex-col items-center justify-center p-6 text-center bg-radial from-stone-900 to-stone-950">
-                        <div
-                          className="w-24 h-24 rounded-full blur-xl opacity-40 mb-3"
-                          style={{ backgroundColor: activeSample.colorPalette.primary }}
-                        />
-                        <span className="text-xs font-semibold text-white/90">
-                          3D Spatial Preview (Reduced Motion Mode)
-                        </span>
-                        <span className="text-[11px] text-white/75 max-w-xs mt-1">
-                          Interactive WebGL animation paused to honor accessibility preferences.
-                        </span>
-                      </div>
-                    ) : (
-                      <React.Suspense
-                        fallback={
-                          <div className="absolute inset-0 flex items-center justify-center text-xs font-mono text-white/75">
-                            Loading 3D WebGL Canvas...
+                        {/* Left: Icon + Category + Subtitle */}
+                        <div className="flex items-center gap-3 min-w-0">
+                          <div
+                            className={`w-8 h-8 rounded-lg bg-gradient-to-br ${item.accent} border flex items-center justify-center shrink-0 shadow-2xs group-hover:scale-105 transition-transform`}
+                          >
+                            <Icon className={`w-4 h-4 ${item.iconColor}`} />
                           </div>
-                        }
-                      >
-                        <Interactive3DCanvas
-                          primaryColor={activeSample.colorPalette.primary}
-                          accentColor={activeSample.colorPalette.accent}
-                          className="absolute inset-0"
-                        />
-                      </React.Suspense>
-                    )}
-                    <div className="relative z-10 flex items-center justify-between pointer-events-none">
-                      <span className="text-[10px] font-mono uppercase tracking-wider text-white/80 bg-white/10 backdrop-blur-md px-2.5 py-1 rounded-md border border-white/15">
-                        Interactive 3D WebGL
-                      </span>
-                      <span className="text-[10px] font-mono text-white/70 bg-black/40 backdrop-blur-md px-2 py-0.5 rounded border border-white/10">
-                        Move cursor to tilt
-                      </span>
-                    </div>
-                    <div className="relative z-10 flex items-center justify-between pointer-events-none bg-black/35 backdrop-blur-md px-3 py-2 rounded-lg border border-white/10">
-                      <div className="flex items-center gap-2">
-                        <span
-                          className="w-2.5 h-2.5 rounded-full ring-2 ring-white/20 shadow-xs"
-                          style={{ backgroundColor: activeSample.colorPalette.primary }}
-                        />
-                        <span className="text-xs font-semibold text-white/95">
-                          {activePreset.label} · 3D Knot Mesh
-                        </span>
-                      </div>
-                      <span className="text-[10px] font-mono text-white/75">
-                        Target 60 FPS
-                      </span>
-                    </div>
-                  </div>
-                ) : (
-                  /* Decision Dimension Rows */
-                  <div className="relative mt-4 space-y-2">
-                    {DECISIONS.map((item) => {
-                      const Icon = item.icon;
-                      return (
-                        <div
-                          key={item.id}
-                          className="group relative flex items-center justify-between gap-3 p-2.5 rounded-xl border border-rule/70 bg-white/70 hover:bg-white hover:border-ink/20 hover:shadow-xs transition-all duration-200"
-                        >
-                          {/* Left: Icon + Category + Subtitle */}
-                          <div className="flex items-center gap-3 min-w-0">
-                            <div
-                              className={`w-8 h-8 rounded-lg bg-gradient-to-br ${item.accent} border flex items-center justify-center shrink-0 shadow-2xs group-hover:scale-105 transition-transform`}
-                            >
-                              <Icon className={`w-4 h-4 ${item.iconColor}`} />
-                            </div>
-                            <div className="min-w-0">
-                              <span className="text-xs sm:text-sm font-semibold text-ink tracking-tight block">
-                                {item.label}
-                              </span>
-                              <p className="text-[11px] text-ink/75 truncate">
-                                {item.title}
-                              </p>
-                            </div>
-                          </div>
-
-                          {/* Right: Visual Element & Badge */}
-                          <div className="flex items-center gap-1.5 shrink-0">
-                            {item.id === 'colour' && (
-                              <div className="flex items-center -space-x-1 mr-1">
-                                {[
-                                  activeSample.colorPalette.primary,
-                                  activeSample.colorPalette.secondary,
-                                  activeSample.colorPalette.accent,
-                                  activeSample.colorPalette.textPrimary,
-                                  activeSample.colorPalette.surface
-                                ].map((hex, i) => (
-                                  <span
-                                    key={i}
-                                    className="w-3.5 h-3.5 rounded-full ring-1 ring-white shadow-2xs"
-                                    style={{ backgroundColor: hex }}
-                                    title={hex}
-                                  />
-                                ))}
-                              </div>
-                            )}
-                            {item.id === 'type' && (
-                              <span className="px-1.5 py-0.5 rounded bg-ink/5 font-mono text-[10px] font-bold text-ink/80 mr-1 max-w-[120px] truncate" title={`${activeSample.typography.headingFont} / ${activeSample.typography.bodyFont}`}>
-                                {activeSample.typography.headingFont.split(' ')[0]}
-                              </span>
-                            )}
-                            {item.id === 'accessibility' && (
-                              <span className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded bg-emerald-50 text-emerald-700 text-[10px] font-mono font-medium border border-emerald-200/60 mr-1">
-                                <Check className="w-2.5 h-2.5 text-emerald-600 stroke-[3]" />
-                                AA Pass
-                              </span>
-                            )}
-                            <span className="font-mono text-[10px] sm:text-[11px] text-ink/75 bg-stone-100/80 px-2 py-0.5 rounded-md border border-rule/60">
-                              {item.badge}
+                          <div className="min-w-0">
+                            <span className="text-xs sm:text-sm font-semibold text-ink tracking-tight block">
+                              {item.label}
                             </span>
+                            <p className="text-[11px] text-ink/75 truncate">
+                              {item.title}
+                            </p>
                           </div>
                         </div>
-                      );
-                    })}
-                  </div>
-                )}
 
-              </div>
-            </Reveal>
-          </div>
+                        {/* Right: Visual Element & Badge */}
+                        <div className="flex items-center gap-1.5 shrink-0">
+                          {item.id === 'colour' && (
+                            <div className="flex items-center -space-x-1 mr-1">
+                              {[
+                                activeSample.colorPalette.primary,
+                                activeSample.colorPalette.secondary,
+                                activeSample.colorPalette.accent,
+                                activeSample.colorPalette.textPrimary,
+                                activeSample.colorPalette.surface
+                              ].map((hex, i) => (
+                                <span
+                                  key={i}
+                                  className="w-3.5 h-3.5 rounded-full ring-1 ring-white shadow-2xs"
+                                  style={{ backgroundColor: hex }}
+                                  title={hex}
+                                />
+                              ))}
+                            </div>
+                          )}
+                          {item.id === 'type' && (
+                            <span className="px-1.5 py-0.5 rounded bg-ink/5 font-mono text-[10px] font-bold text-ink/80 mr-1 max-w-[120px] truncate" title={`${activeSample.typography.headingFont} / ${activeSample.typography.bodyFont}`}>
+                              {activeSample.typography.headingFont.split(' ')[0]}
+                            </span>
+                          )}
+                          {item.id === 'accessibility' && (
+                            <span className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded bg-emerald-50 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300 dark:border-emerald-700/50 text-[10px] font-mono font-medium border border-emerald-200/60 mr-1">
+                              <Check className="w-2.5 h-2.5 text-emerald-600 dark:text-emerald-400 stroke-[3]" />
+                              AA Pass
+                            </span>
+                          )}
+                          <span className="font-mono text-[10px] sm:text-[11px] text-ink/75 bg-stone-100/80 px-2 py-0.5 rounded-md border border-rule/60">
+                            {item.badge}
+                          </span>
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+            </div>
+          </Reveal>
         </div>
       </section>
 
@@ -879,12 +833,8 @@ export const LandingPage: React.FC<LandingPageProps> = ({
           <div className="mt-8 border-b border-rule/80 pb-4">
             <div className="flex items-center justify-between gap-4 mb-3">
               <div className="flex items-center gap-2">
-                <span className="w-2 h-2 rounded-full bg-clay animate-pulse" />
                 <span className="font-mono text-[11px] uppercase tracking-[0.18em] text-ink/75 font-semibold">
                   Select Industry Category
-                </span>
-                <span className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-clay-wash text-clay font-bold border border-clay/15">
-                  8 Custom Homepages
                 </span>
               </div>
               <p className="text-xs text-ink/75 hidden md:block">
@@ -924,24 +874,24 @@ export const LandingPage: React.FC<LandingPageProps> = ({
 
             {/* Active Category Meta Callout */}
             <div className="mt-3 flex flex-wrap items-center justify-between gap-3 px-3.5 py-2.5 rounded-xl bg-stone-50/90 border border-rule/70">
-              <div className="flex items-center gap-2.5 min-w-0">
+              <div className="flex items-center gap-2.5 min-w-0 flex-1">
                 <div className="w-2 h-2 rounded-full bg-emerald-500 shrink-0" />
-                <div className="min-w-0">
-                  <div className="flex items-center gap-2 truncate">
+                <div className="min-w-0 flex-1">
+                  <div className="flex items-center gap-2 min-w-0">
                     <span className="text-xs font-bold text-ink truncate">
-                      {activeCategoryTab.brand}
+                      {activePreset.label}
                     </span>
-                    <span className="hidden sm:inline-block text-[10px] font-mono px-1.5 py-0.5 rounded bg-black/[0.05] text-ink/75">
+                    <span className="hidden sm:inline-block shrink-0 text-[10px] font-mono px-1.5 py-0.5 rounded bg-black/[0.05] text-ink/75">
                       {activeCategoryTab.label} Homepage
                     </span>
                   </div>
                   <p className="text-[11px] text-ink/75 truncate">
-                    {activeCategoryTab.description}
+                    {activeSample.business?.offering || activePreset.description}
                   </p>
                 </div>
               </div>
               <div className="flex items-center gap-2 text-[11px] text-ink/75 font-mono shrink-0 ml-auto">
-                <span className="hidden lg:inline text-ink/75">Verified Architecture</span>
+                <span className="hidden lg:inline text-ink/75">Live Theme</span>
                 <span className="px-2 py-0.5 rounded bg-white border border-rule/80 text-ink/80 font-bold shadow-2xs">
                   {activePreset.typeName}
                 </span>
@@ -1092,10 +1042,6 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                         <span className="font-mono text-[11px] uppercase font-bold text-clay tracking-wider">
                           Deliverable {item.numStr} · {item.category}
                         </span>
-                        <div className="flex items-center gap-1.5">
-                          <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
-                          <span className="text-[10px] font-mono text-emerald-600 font-bold uppercase">Ready</span>
-                        </div>
                       </div>
 
                       <div className="font-display text-base font-bold text-ink">
@@ -1147,38 +1093,12 @@ export const LandingPage: React.FC<LandingPageProps> = ({
         <div className="relative z-10 mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-10">
             <div className="max-w-2xl">
-              {/* Badge */}
-              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/15 backdrop-blur-md border border-white/20 shadow-xs mb-4">
-                <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
-                <span className="font-mono text-[11px] font-bold uppercase tracking-[0.18em] text-white">
-                  Zero Setup Required • Runs Offline In Browser
-                </span>
-              </div>
-
               <h2 className="font-display text-3xl sm:text-4xl lg:text-5xl font-bold leading-[1.08] tracking-tight text-white text-balance">
                 Ready when you are.
               </h2>
               <p className="mt-4 text-base sm:text-lg text-white/85 font-light leading-relaxed max-w-xl text-pretty">
-                About thirty minutes, zero signup walls, and every single decision saves automatically to your browser as you build.
+                About thirty minutes, zero signup walls, and every decision saves automatically as you build.
               </p>
-
-              {/* Guarantees */}
-              <div className="mt-6 flex flex-wrap items-center gap-4 text-xs font-mono text-white/80">
-                <span className="flex items-center gap-1.5">
-                  <CheckCircle2 className="w-4 h-4 text-emerald-300 shrink-0" />
-                  <span>100% Client-Side Private</span>
-                </span>
-                <span className="text-white/75">•</span>
-                <span className="flex items-center gap-1.5">
-                  <CheckCircle2 className="w-4 h-4 text-emerald-300 shrink-0" />
-                  <span>Tailwind 4 & CSS Ready</span>
-                </span>
-                <span className="text-white/75">•</span>
-                <span className="flex items-center gap-1.5">
-                  <CheckCircle2 className="w-4 h-4 text-emerald-300 shrink-0" />
-                  <span>WCAG 2.2 AA Verified</span>
-                </span>
-              </div>
             </div>
 
             {/* Action Buttons */}

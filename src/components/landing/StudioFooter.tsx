@@ -36,48 +36,35 @@ export const StudioFooter: React.FC<StudioFooterProps> = ({ onStartNew, onExplor
           
           {/* Brand Anchor Column (4 Cols) */}
           <div className="lg:col-span-4 space-y-5">
-            {/* Brand Logo with Clean Glassmorphic Frame */}
-            <div className="inline-flex items-center gap-3 p-2.5 rounded-2xl bg-white/10 border border-white/15 backdrop-blur-md shadow-inner">
+            {/* Brand Header */}
+            <div className="inline-flex items-center gap-3">
               <img
-                src="/icon.png"
+                src="/icon-transparent.png"
                 alt="Design System Studio"
-                className="w-8 h-8 rounded-lg object-contain drop-shadow-sm"
+                className="w-8 h-8 object-contain drop-shadow-sm"
               />
               <div className="flex flex-col">
                 <span className="font-display text-sm font-bold tracking-tight text-white leading-tight">
                   Design System Studio
                 </span>
                 <span className="font-mono text-[10px] text-orange-300 uppercase tracking-widest font-bold">
-                  System Architecture Engine
+                  End-to-End Design Builder
                 </span>
               </div>
             </div>
 
             <p className="text-xs sm:text-[13px] leading-relaxed text-white/70 font-light max-w-sm">
-              An opinionated, founder-first design engineering environment. We eliminate weeks of fragmented token debates by synthesizing brand personality, perceptual color science, and fluid typography into production-ready code.
+              Everything you need to craft a cohesive brand and website system—from personality, color palettes, and typography scales to live previews and ready-to-use exports.
             </p>
 
-            {/* System Status Badges */}
-            <div className="space-y-2 pt-1">
-              <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-white/5 border border-white/10 text-xs font-mono text-white/80 backdrop-blur-md">
-                <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
-                <span>Tokens Engine: v1.6.0 · All 11 Steps Active</span>
-              </div>
-              <div className="flex items-center gap-2 text-[11px] font-mono text-white/75 pl-1">
-                <span>⚡ Built on Vite 8 & React 19</span>
-                <span>•</span>
-                <span>Tailwind 4 Engine</span>
-              </div>
-            </div>
-
             {/* Direct Quick Launch Button */}
-            <div className="pt-2">
+            <div className="pt-1">
               <button
                 onClick={onStartNew}
                 className="group inline-flex items-center gap-2.5 px-4 py-2 rounded-xl bg-clay hover:bg-clay-deep text-white text-xs font-bold font-sans transition-all shadow-md hover:shadow-clay/30 hover:-translate-y-0.5 active:translate-y-0 cursor-pointer"
               >
                 <Sparkles className="w-3.5 h-3.5 text-white/90" />
-                <span>Launch 11-Step Studio</span>
+                <span>Start 11-Step Studio</span>
                 <ArrowRight className="w-3.5 h-3.5 transition-transform duration-200 group-hover:translate-x-1" />
               </button>
             </div>
@@ -249,22 +236,22 @@ export const StudioFooter: React.FC<StudioFooterProps> = ({ onStartNew, onExplor
           {/* Col 5: Core Standards (2 Cols) */}
           <div className="lg:col-span-2 space-y-3">
             <h4 className="font-mono text-[11px] font-bold uppercase tracking-[0.2em] text-orange-300">
-              Core Standards
+              Built-In Quality
             </h4>
             <ul className="space-y-2 text-xs text-white/70 font-light">
-              <li className="hover:text-white transition-colors">WCAG 2.2 AA Audit</li>
-              <li className="hover:text-white transition-colors">OKLCH Color Math</li>
-              <li className="hover:text-white transition-colors">8px Harmonic Grid</li>
-              <li className="hover:text-white transition-colors">Major Third Ratio</li>
-              <li className="hover:text-white transition-colors">Spring Kinetics (280/22)</li>
-              <li className="hover:text-white transition-colors">Fluid clamp() Scale</li>
+              <li className="hover:text-white transition-colors">WCAG 2.2 AA Contrast</li>
+              <li className="hover:text-white transition-colors">11-Step Color Scales</li>
+              <li className="hover:text-white transition-colors">8px Spacing Grid</li>
+              <li className="hover:text-white transition-colors">Modular Type Ratios</li>
+              <li className="hover:text-white transition-colors">Smooth Motion Presets</li>
+              <li className="hover:text-white transition-colors">Responsive Sizing</li>
             </ul>
           </div>
 
         </div>
       </div>
 
-      {/* ==================== ZONE 3: BOTTOM TELEMETRY & BACK TO TOP BAR ==================== */}
+      {/* ==================== ZONE 3: BOTTOM BAR ==================== */}
       <div className="relative z-10 border-t border-white/10 bg-black/40 py-6">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
           <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-white/75 font-light">
@@ -284,7 +271,7 @@ export const StudioFooter: React.FC<StudioFooterProps> = ({ onStartNew, onExplor
               Terms of Service
             </button>
             <span className="hidden sm:inline">•</span>
-            <span>Crafted for founders and engineers.</span>
+            <span>Built for founders, designers &amp; product teams.</span>
           </div>
         </div>
       </div>
