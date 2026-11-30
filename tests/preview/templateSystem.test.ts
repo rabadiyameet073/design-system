@@ -262,6 +262,16 @@ describe('Template System & Genre Matrix (Doc 02)', () => {
       const matchedPreset = ALL_SHOWCASE_PRESETS.find(p => p.id === tab.flagshipId);
       expect(matchedPreset, `Flagship preset ${tab.flagshipId} not found in ALL_SHOWCASE_PRESETS`).toBeDefined();
       expect(matchedPreset?.canonicalCategory).toBe(tab.id);
+      expect(tab.brand).toBe(matchedPreset?.label);
+    }
+  });
+
+  it('contains no UTF-8 mojibake in template source files', () => {
+    const templatesDir = path.resolve(__dirname, '../../src/preview/templates');
+    const files = fs.readdirSync(templatesDir).filter(f => f.endsWith('.tsx'));
+    for (const file of files) {
+      const content = fs.readFileSync(path.join(templatesDir, file), 'utf8');
+      expect(content, `Mojibake found in ${file}`).not.toMatch(/Â·|â€“|â€”|â€™|â€˜|Â©/);
     }
   });
 });

@@ -12,6 +12,8 @@ import { generateInitialsAvatar } from '../../src/utils/avatar';
 import { importDesignTokensFromJson, TokenMigrationError } from '../../src/tokens/migration';
 import { DEFAULT_DESIGN_TOKENS } from '../../src/tokens/defaultTokens';
 import { DesignTokensSchema } from '../../src/tokens/types';
+import { createNewProject } from '../../src/data/sampleProjects';
+import { projectStore } from '../../api/projectStore';
 
 describe('Security, QA & Health Architecture (Doc 05 §2 & §5 & 01_SECURITY_AND_BACKEND)', () => {
   it('serves /health and /healthz with valid status, version, and headers', async () => {
@@ -181,5 +183,111 @@ describe('Security, QA & Health Architecture (Doc 05 §2 & §5 & 01_SECURITY_AND
     expect(sample).not.toContain('GOOGLE_CLIENT_SECRET');
     expect(sample).not.toContain('GOOGLE_FONTS_API_KEY');
     expect(sample).not.toContain('CLIENT_SECRET');
+  });
+
+  it('returns 404 JSON for unknown /api/* routes instead of falling through to SPA HTML', async () => {
+    const res = await new Promise<{ status: number; body: any }>((resolve) => {
+      const mockReq = {
+        method: 'GET',
+        url: '/api/unknown-endpoint-check',
+        path: '/api/unknown-endpoint-check',
+        headers: {},
+        socket: { remoteAddress: '127.0.0.1' }
+      } as any;
+
+      const headers: Record<string, string> = {};
+      let statusCode = 200;
+
+      const mockRes = {
+        setHeader(name: string, value: string) {
+          headers[name.toLowerCase()] = value;
+          return this;
+        },
+        status(code: number) {
+          statusCode = code;
+          return this;
+        },
+        json(data: any) {
+          resolve({ status: statusCode, body: data });
+        }
+      } as any;
+
+      app(mockReq, mockRes);
+    });
+
+    expect(res.status).toBe(404);
+    expect(res.body.error).toBeDefined();
+  });
+
+  it('rejects invalid project IDs and strips injected ownership/admin fields on /api/user/projects', async () => {
+    const sessionUser: SessionUser = {
+      id: 'usr_security_test',
+      name: 'Security Tester',
+      email: 'security@example.com',
+      avatar: 'avatar.png',
+      provider: 'custom',
+      authenticatedAt: Date.now()
+    };
+    const token = createSessionToken(sessionUser);
+
+    const runPost = (payload: any) =>
+      new Promise<{ status: number; body: any }>((resolve) => {
+        const mockReq = {
+          method: 'POST',
+          url: '/api/user/projects',
+          path: '/api/user/projects',
+          headers: {
+            cookie: `dss_session=${encodeURIComponent(token)}`,
+            'content-type': 'application/json'
+          },
+          body: payload,
+          socket: { remoteAddress: '127.0.0.1' }
+        } as any;
+
+        let statusCode = 200;
+        const mockRes = {
+          setHeader() {
+            return this;
+          },
+          status(code: number) {
+            statusCode = code;
+            return this;
+          },
+          json(data: any) {
+            resolve({ status: statusCode, body: data });
+          }
+        } as any;
+
+        app(mockReq, mockRes);
+      });
+
+    try {
+      const badIdRes = await runPost({ id: '../evil', name: 'Bad ID' });
+      expect(badIdRes.status).toBe(400);
+
+      const tamperedRes = await runPost({
+        id: 'proj_safe_123',
+        name: 'Legit System',
+        userId: 'usr_victim',
+        isAdmin: true,
+        role: 'superadmin'
+      });
+      expect(tamperedRes.status).toBe(200);
+      expect(tamperedRes.body.project.userId).toBe('usr_security_test');
+      expect(tamperedRes.body.project.isAdmin).toBeUndefined();
+      expect(tamperedRes.body.project.role).toBeUndefined();
+    } finally {
+      await projectStore.remove('usr_security_test');
+    }
+  });
+
+  it('resolves canonical category tokens accurately in createNewProject', () => {
+    const saasProj = createNewProject('Test SaaS', 'saas-product');
+    expect(saasProj.tokens.meta.category).toBe('saas');
+    expect(saasProj.websiteType.category).toBe('saas');
+
+    const eduProj = createNewProject('Test Academy', 'education-platform');
+    expect(eduProj.tokens.meta.category).toBe('education');
+    expect(eduProj.websiteType.category).toBe('education');
   });
 });
