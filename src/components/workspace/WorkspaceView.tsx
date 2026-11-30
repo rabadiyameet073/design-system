@@ -24,7 +24,9 @@ import { LiveWebsitePreview } from '../preview/LiveWebsitePreview';
 import {
   generateDesignSystemPdf,
   downloadVisualBoardPng,
-  downloadDeveloperZip
+  downloadDeveloperZip,
+  getResolvedProjectColors,
+  getResolvedProjectTypography
 } from '../../utils/exportGenerators';
 import { exportTailwind4, exportCssVars } from '../../utils/tokenExporters';
 
@@ -49,6 +51,8 @@ export const WorkspaceView: React.FC<WorkspaceViewProps> = ({
   };
 
   const tokens = project.tokens;
+  const resolvedColors = getResolvedProjectColors(project);
+  const resolvedTypography = getResolvedProjectTypography(project);
 
   return (
     <div className="max-w-7xl mx-auto px-6 py-8">
@@ -161,20 +165,20 @@ export const WorkspaceView: React.FC<WorkspaceViewProps> = ({
                 </button>
               </div>
 
-              <h3 className="font-bold text-sm text-neutral-900 mb-1">{project.colorPalette.name}</h3>
+              <h3 className="font-bold text-sm text-neutral-900 mb-1">{resolvedColors.name}</h3>
               <p className="text-xs text-neutral-500 mb-4">{project.colorPalette.family}</p>
 
               <div className="flex items-center gap-1.5 p-2 rounded-lg bg-neutral-50 border border-neutral-100">
-                <div className="w-7 h-7 rounded" style={{ backgroundColor: project.colorPalette.primary }} title="Primary" />
-                <div className="w-7 h-7 rounded" style={{ backgroundColor: project.colorPalette.secondary }} title="Secondary" />
-                <div className="w-7 h-7 rounded" style={{ backgroundColor: project.colorPalette.accent }} title="Accent" />
-                <div className="w-7 h-7 rounded" style={{ backgroundColor: project.colorPalette.background }} title="Canvas" />
-                <div className="w-7 h-7 rounded" style={{ backgroundColor: project.colorPalette.surface }} title="Surface" />
+                <div className="w-7 h-7 rounded" style={{ backgroundColor: resolvedColors.primary }} title="Primary" />
+                <div className="w-7 h-7 rounded" style={{ backgroundColor: resolvedColors.secondary }} title="Secondary" />
+                <div className="w-7 h-7 rounded" style={{ backgroundColor: resolvedColors.accent }} title="Accent" />
+                <div className="w-7 h-7 rounded" style={{ backgroundColor: resolvedColors.background }} title="Canvas" />
+                <div className="w-7 h-7 rounded" style={{ backgroundColor: resolvedColors.surface }} title="Surface" />
               </div>
             </div>
 
             <div className="pt-3 mt-4 border-t border-neutral-100 text-[11px] text-neutral-500">
-              Primary: <strong className="font-mono text-neutral-800">{project.colorPalette.primary}</strong>
+              Primary: <strong className="font-mono text-neutral-800">{resolvedColors.primary}</strong>
             </div>
           </div>
 
@@ -195,16 +199,16 @@ export const WorkspaceView: React.FC<WorkspaceViewProps> = ({
                 </button>
               </div>
 
-              <h3 className="font-bold text-sm text-neutral-900 mb-1">{project.typography.name}</h3>
+              <h3 className="font-bold text-sm text-neutral-900 mb-1">{resolvedTypography.name}</h3>
               <div className="text-xs text-neutral-600 space-y-1 mb-3">
-                <p>Display: <strong>{project.typography.displayFont}</strong></p>
-                <p>Body: <strong>{project.typography.bodyFont}</strong></p>
-                <p>Mono: <strong>{project.typography.monoFont}</strong> (tabular-nums)</p>
+                <p>Display: <strong>{resolvedTypography.displayFont}</strong></p>
+                <p>Body: <strong>{resolvedTypography.bodyFont}</strong></p>
+                <p>Mono: <strong>{resolvedTypography.monoFont}</strong> (tabular-nums)</p>
               </div>
             </div>
 
             <div className="pt-3 mt-4 border-t border-neutral-100 text-[11px] text-neutral-500">
-              Modular scale ratio: <strong className="text-neutral-800">{project.typography.scaleRatio}</strong>
+              Modular scale ratio: <strong className="text-neutral-800">{tokens.typography?.scaleRatio || project.typography.scaleRatio}</strong>
             </div>
           </div>
 

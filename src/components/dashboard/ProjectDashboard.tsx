@@ -15,7 +15,6 @@ import {
   ArrowUpDown,
   LayoutGrid,
   List,
-  HardDrive,
   RotateCcw,
   AlertTriangle,
   X,
@@ -94,19 +93,16 @@ export const ProjectDashboard: React.FC<ProjectDashboardProps> = ({
   }, [projects]);
 
   const handleCreate = () => {
-    if (!user) {
-      setIsOAuthModalOpen(true);
-      return;
-    }
-    const project = createNewProject(newProjectName || 'My New Website', newProjectType);
+    const project = createNewProject(newProjectName.trim() || 'My New Website', newProjectType);
     project.currentStep = 1;
     project.completedSteps = [];
-    saveProject(project);
+    saveProject(project, 0, { makeActive: true });
     if (user?.id) {
       saveProjectToCloud(user.id, project);
     }
     onRefreshProjects();
     setShowNewModal(false);
+    setNewProjectName('');
     onSelectProject(project.id, true);
   };
 
@@ -154,8 +150,21 @@ export const ProjectDashboard: React.FC<ProjectDashboardProps> = ({
   };
 
   const handleSaveRename = (project: DesignProject) => {
-    if (editName.trim()) {
-      saveProject({ ...project, name: editName.trim() });
+    const trimmed = editName.trim();
+    if (trimmed) {
+      const updatedProject: DesignProject = {
+        ...project,
+        name: trimmed,
+        business: { ...project.business, name: trimmed },
+        tokens: {
+          ...project.tokens,
+          meta: { ...project.tokens.meta, projectName: trimmed }
+        }
+      };
+      saveProject(updatedProject, 0, { makeActive: project.id === activeProjectId });
+      if (user?.id) {
+        saveProjectToCloud(user.id, updatedProject);
+      }
       onRefreshProjects();
     }
     setEditingId(null);
@@ -235,10 +244,6 @@ export const ProjectDashboard: React.FC<ProjectDashboardProps> = ({
 
           <button
             onClick={() => {
-              if (!user) {
-                setIsOAuthModalOpen(true);
-                return;
-              }
               setShowNewModal(true);
             }}
             className="flex items-center gap-1.5 px-4 py-2 text-xs font-bold rounded-lg bg-neutral-900 hover:bg-neutral-800 text-white transition-all shadow-xs font-sans tracking-wide cursor-pointer"
@@ -249,23 +254,17 @@ export const ProjectDashboard: React.FC<ProjectDashboardProps> = ({
         </div>
       </div>
 
-      {/* Storage Capacity Warning / Meter (Doc 02 §4) */}
-      <div className="mb-6 p-3 rounded-xl bg-white border border-neutral-200 shadow-2xs flex flex-wrap items-center justify-between gap-3 text-xs">
-        <div className="flex items-center gap-2.5">
-          <HardDrive className={`w-4 h-4 ${storageMetrics.isHigh ? 'text-amber-500' : 'text-neutral-500'}`} />
-          <div>
-            <span className="font-semibold text-neutral-800">Browser Storage Usage: </span>
-            <span className="font-mono text-neutral-600">{storageMetrics.usedKb} KB / ~5,120 KB ({storageMetrics.percent}%)</span>
+      {/* Only surface a storage notice when quota is genuinely nearing full capacity */}
+      {storageMetrics.isHigh && (
+        <div className="mb-6 p-3 rounded-xl bg-amber-50 border border-amber-200 shadow-2xs flex flex-wrap items-center justify-between gap-3 text-xs">
+          <div className="flex items-center gap-2 text-amber-950">
+            <AlertTriangle className="w-4 h-4 text-amber-600 shrink-0" />
+            <span>
+              Local storage is almost full ({storageMetrics.percent}%). Export JSON backups to keep older projects safe.
+            </span>
           </div>
         </div>
-
-        {storageMetrics.isHigh && (
-          <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-amber-100 text-amber-900">
-            <AlertTriangle className="w-3 h-3 text-amber-600" />
-            <span>Storage is nearing browser quota. Export JSON backups to keep data safe.</span>
-          </span>
-        )}
-      </div>
+      )}
 
       {/* Soft-Delete Undo Toast */}
       {recentlyDeleted && (
@@ -289,37 +288,17 @@ export const ProjectDashboard: React.FC<ProjectDashboardProps> = ({
         </div>
       )}
 
-      {/* Real-Time Google Auth & Cloud Sync Status Banner */}
-      {user ? (
-        <div className="mb-6 p-3.5 bg-emerald-50/80 border border-emerald-200/80 rounded-xl flex items-center justify-between gap-3 text-xs">
-          <div className="flex items-center gap-2.5 min-w-0">
-            <div className="w-7 h-7 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center shrink-0">
-              <Cloud className="w-4 h-4" />
-            </div>
-            <div className="truncate">
-              <span className="font-semibold text-emerald-950 flex items-center gap-1.5">
-                <span>Real-Time Cloud Sync Active</span>
-                <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
-              </span>
-              <p className="text-[11px] text-emerald-800/80 truncate">
-                Authenticated as <strong className="font-medium text-emerald-900">{user.email || user.name}</strong>. Projects update in real-time.
-              </p>
-            </div>
-          </div>
-          <span className="text-[10px] font-mono bg-white text-emerald-800 border border-emerald-200 px-2 py-0.5 rounded shrink-0 hidden sm:inline">
-            UID: {user.id.slice(0, 10)}...
-          </span>
-        </div>
-      ) : (
+      {/* Quiet Sync Prompt when not signed in */}
+      {!user && (
         <div className="mb-6 p-3.5 bg-neutral-100/90 border border-neutral-200 rounded-xl flex items-center justify-between gap-3 text-xs">
           <div className="flex items-center gap-2.5">
             <div className="w-7 h-7 rounded-full bg-white text-neutral-600 flex items-center justify-center shadow-2xs shrink-0">
               <Cloud className="w-4 h-4" />
             </div>
             <div>
-              <span className="font-semibold text-neutral-900">Cloud Backup & Real-Time Sync</span>
+              <span className="font-semibold text-neutral-900">Sync across devices</span>
               <p className="text-[11px] text-neutral-500">
-                Sign in with Google to automatically back up your design systems and access them anywhere.
+                Sign in to keep your design systems backed up across sessions and devices.
               </p>
             </div>
           </div>

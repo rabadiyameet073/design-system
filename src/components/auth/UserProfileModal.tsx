@@ -1,17 +1,11 @@
-import React, { useState } from 'react';
-import { motion, AnimatePresence } from 'motion/react';
+import React from 'react';
+import { motion } from 'motion/react';
 import {
   X,
-  User,
-  Mail,
-  Shield,
   Layers,
   LogOut,
   Sparkles,
-  Copy,
-  Check,
   Calendar,
-  Database,
   ArrowRight
 } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
@@ -33,16 +27,9 @@ export const UserProfileModal: React.FC<UserProfileModalProps> = ({
   onStartNewDesign
 }) => {
   const { user, logout } = useAuth();
-  const [copiedId, setCopiedId] = useState(false);
   const modalRef = useFocusTrap<HTMLDivElement>(isOpen, onClose);
 
   if (!isOpen || !user) return null;
-
-  const handleCopyUserId = () => {
-    navigator.clipboard.writeText(user.id);
-    setCopiedId(true);
-    setTimeout(() => setCopiedId(false), 2000);
-  };
 
   const handleLogoutClick = () => {
     onClose();
@@ -55,7 +42,7 @@ export const UserProfileModal: React.FC<UserProfileModalProps> = ({
         day: 'numeric',
         year: 'numeric'
       })
-    : 'Active Session';
+    : null;
 
   return (
     <div
@@ -86,89 +73,43 @@ export const UserProfileModal: React.FC<UserProfileModalProps> = ({
         </button>
 
         {/* Profile Header */}
-        <div className="flex items-start gap-4 pt-1">
-          <div className="relative">
-            <img
-              src={user.avatar}
-              alt={user.name}
-              className="w-16 h-16 rounded-2xl border-2 border-white shadow-md object-cover bg-neutral-100"
-            />
-            <span
-              className="absolute -bottom-1 -right-1 w-4 h-4 rounded-full bg-emerald-500 ring-2 ring-white flex items-center justify-center"
-              title="Session Active & Connected"
-            >
-              <span className="w-1.5 h-1.5 rounded-full bg-white" />
-            </span>
-          </div>
+        <div className="flex items-center gap-4 pt-1">
+          <img
+            src={user.avatar}
+            alt={user.name}
+            className="w-14 h-14 rounded-2xl border-2 border-white shadow-md object-cover bg-neutral-100 shrink-0"
+          />
 
-          <div className="flex-1 min-w-0 pt-0.5">
-            <div className="flex items-center gap-2">
-              <h2 id="user-profile-title" className="text-lg font-bold text-neutral-900 truncate">
-                {user.name}
-              </h2>
-            </div>
+          <div className="flex-1 min-w-0">
+            <h2 id="user-profile-title" className="text-lg font-bold text-neutral-900 truncate">
+              {user.name}
+            </h2>
             <p className="text-xs text-neutral-500 truncate mt-0.5">{user.email}</p>
-
-            <div className="flex items-center gap-1.5 mt-2">
-              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-mono font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
-                <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
-                <span>Session Verified</span>
-              </span>
-              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-mono font-semibold bg-neutral-100 text-neutral-600 border border-neutral-200 uppercase">
-                {user.provider}
-              </span>
-            </div>
           </div>
         </div>
 
-        {/* User Details & Telemetry Grid */}
+        {/* Account Summary */}
         <div className="mt-6 space-y-2.5">
-          {/* Account ID Pill */}
-          <div className="p-3 bg-neutral-50 rounded-2xl border border-neutral-200/80 flex items-center justify-between text-xs">
-            <div className="space-y-0.5">
-              <span className="text-[10px] font-mono uppercase tracking-wider text-neutral-400 font-bold">
-                Account ID
-              </span>
-              <p className="font-mono text-neutral-800 text-xs font-semibold truncate max-w-[260px]">
-                {user.id}
-              </p>
-            </div>
-            <button
-              type="button"
-              onClick={handleCopyUserId}
-              className="p-1.5 text-neutral-500 hover:text-neutral-800 rounded-lg hover:bg-neutral-200/60 transition-colors cursor-pointer"
-              title="Copy Account ID"
-            >
-              {copiedId ? <Check className="w-4 h-4 text-emerald-600" /> : <Copy className="w-4 h-4" />}
-            </button>
-          </div>
-
-          {/* Stats Bar */}
-          <div className="grid grid-cols-2 gap-2.5">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
             <div className="p-3 bg-neutral-50 rounded-2xl border border-neutral-200/80 space-y-0.5">
-              <div className="flex items-center gap-1.5 text-neutral-400">
+              <div className="flex items-center gap-1.5 text-neutral-500">
                 <Layers className="w-3.5 h-3.5 text-clay" />
-                <span className="text-[10px] font-mono uppercase tracking-wider font-bold">Designs</span>
+                <span className="text-[10px] font-mono uppercase tracking-wider font-bold">Saved Projects</span>
               </div>
-              <p className="text-sm font-extrabold text-neutral-900 font-mono">
-                {projectsCount} Saved
+              <p className="text-sm font-bold text-neutral-900">
+                {projectsCount} {projectsCount === 1 ? 'Design System' : 'Design Systems'}
               </p>
             </div>
 
             <div className="p-3 bg-neutral-50 rounded-2xl border border-neutral-200/80 space-y-0.5">
-              <div className="flex items-center gap-1.5 text-neutral-400">
-                <Database className="w-3.5 h-3.5 text-indigo-500" />
-                <span className="text-[10px] font-mono uppercase tracking-wider font-bold">Storage</span>
+              <div className="flex items-center gap-1.5 text-neutral-500">
+                <Calendar className="w-3.5 h-3.5 text-neutral-500" />
+                <span className="text-[10px] font-mono uppercase tracking-wider font-bold">Signed In</span>
               </div>
-              <p className="text-sm font-extrabold text-neutral-900 font-mono">
-                Backend JSON
+              <p className="text-sm font-bold text-neutral-900">
+                {authDate || 'Today'}
               </p>
             </div>
-          </div>
-
-          <div className="p-3 bg-neutral-50 rounded-2xl border border-neutral-200/80 text-[11px] text-neutral-500 flex items-center gap-2">
-            <Calendar className="w-3.5 h-3.5 text-neutral-400 shrink-0" />
-            <span>Active session verified on {authDate}</span>
           </div>
         </div>
 

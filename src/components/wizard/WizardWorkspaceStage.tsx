@@ -261,7 +261,6 @@ export const WizardWorkspaceStage: React.FC<WizardWorkspaceStageProps> = ({
         {/* Left: Active Website Identity & Draft Preview Status */}
         <div className="flex items-center gap-2.5 flex-wrap min-w-0">
           <div className="flex items-center gap-2">
-            <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse motion-reduce:animate-none" />
             <span className="font-mono text-[11px] font-bold text-neutral-800 uppercase tracking-wider hidden sm:inline">
               Live Preview:
             </span>
@@ -574,7 +573,9 @@ export const WizardWorkspaceStage: React.FC<WizardWorkspaceStageProps> = ({
           {/* Iframe Viewport Container (True responsive width) */}
           <div className="flex-1 min-h-0 flex items-center justify-center relative overflow-hidden">
             <div
-              className={`h-full transition-all duration-300 relative rounded-xl overflow-hidden shadow-2xl border border-neutral-800 bg-white ${getViewportWidth()}`}
+              className={`h-full transition-all duration-300 relative rounded-xl overflow-hidden shadow-2xl border border-neutral-800 ${
+                mode === 'dark' ? 'bg-neutral-950' : 'bg-white'
+              } ${getViewportWidth()}`}
               style={{
                 filter: colorblindMode !== 'none' ? `url(#dss-filter-${colorblindMode})` : undefined
               }}

@@ -4,19 +4,13 @@ import {
   X,
   AlertCircle,
   LogOut,
-  RefreshCw,
   Mail,
   ArrowRight,
   ShieldCheck
 } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { useFocusTrap } from '../../utils/useFocusTrap';
-
-const DEMO_PERSONAS = [
-  { name: 'Alex Rivers', email: 'alex.rivers@designstudio.local', role: 'Design Lead' },
-  { name: 'Elena Vance', email: 'elena.vance@atelier.design', role: 'Creative Dir' },
-  { name: 'Jordan Hayes', email: 'jordan.hayes@saas.tech', role: 'Founder' }
-];
+import { StudioLoader } from '../common/StudioLoader';
 
 export const OAuthModal: React.FC = () => {
   const {
@@ -84,10 +78,6 @@ export const OAuthModal: React.FC = () => {
     loginWithCustomAccount(userName.trim() || userEmail.split('@')[0], userEmail.trim());
   };
 
-  const handlePersonaSelect = (persona: typeof DEMO_PERSONAS[0]) => {
-    loginWithCustomAccount(persona.name, persona.email);
-  };
-
   return (
     <div
       className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs font-sans"
@@ -128,8 +118,8 @@ export const OAuthModal: React.FC = () => {
           </h2>
           <p className="text-xs text-neutral-500 mt-1 max-w-[310px] mx-auto leading-relaxed">
             {user
-              ? 'Your design systems sync dynamically to your account and persistent JSON store.'
-              : 'Sign in to create, edit, and automatically store all your design systems dynamically.'}
+              ? 'Your design systems stay backed up across your devices.'
+              : 'Sign in to back up and access your design systems anywhere.'}
           </p>
         </div>
 
@@ -198,8 +188,8 @@ export const OAuthModal: React.FC = () => {
                 className="w-full flex items-stretch rounded-xl bg-white hover:bg-neutral-50 active:bg-neutral-100 text-neutral-800 text-xs sm:text-sm font-semibold border border-neutral-300 shadow-2xs hover:border-neutral-400 hover:shadow-xs transition-all disabled:opacity-50 cursor-pointer overflow-hidden group font-sans"
               >
                 {isLoading ? (
-                  <div className="w-full flex items-center justify-center gap-2 py-3 px-4">
-                    <RefreshCw className="w-4 h-4 animate-spin text-neutral-600" />
+                  <div className="w-full flex items-center justify-center gap-2.5 py-3 px-4">
+                    <StudioLoader size="xs" label="Connecting" />
                     <span className="text-xs font-medium text-neutral-600">Connecting...</span>
                   </div>
                 ) : (
@@ -270,42 +260,18 @@ export const OAuthModal: React.FC = () => {
                   disabled={isLoading || !userEmail.trim()}
                   className="w-full py-2.5 px-3 bg-neutral-900 hover:bg-neutral-800 text-white text-xs font-semibold rounded-xl transition-colors flex items-center justify-center gap-1.5 disabled:opacity-50 cursor-pointer shadow-xs"
                 >
-                  <span>Sign In with Email & Sync</span>
+                  <span>Sign In with Email</span>
                   <ArrowRight className="w-3 h-3" />
                 </button>
               </form>
-
-              {/* Fast 1-Click Test Accounts */}
-              <div className="pt-1">
-                <p className="text-[10px] uppercase font-bold tracking-wider text-neutral-400 mb-1.5">
-                  1-Click Quick Demo Sign In
-                </p>
-                <div className="grid grid-cols-3 gap-1.5">
-                  {DEMO_PERSONAS.map(p => (
-                    <button
-                      key={p.email}
-                      type="button"
-                      onClick={() => handlePersonaSelect(p)}
-                      disabled={isLoading}
-                      className="text-left px-2 py-1.5 rounded-lg border border-neutral-200 hover:border-neutral-400 bg-neutral-50/70 hover:bg-neutral-100 transition-colors cursor-pointer group"
-                      title={`Sign in as ${p.name} (${p.email})`}
-                    >
-                      <p className="text-[11px] font-semibold text-neutral-800 group-hover:text-black truncate">
-                        {p.name.split(' ')[0]}
-                      </p>
-                      <p className="text-[9px] text-neutral-400 truncate">{p.role}</p>
-                    </button>
-                  ))}
-                </div>
-              </div>
             </div>
           )}
         </div>
 
-        {/* Security & Terms Footer */}
+        {/* Security Footer */}
         <div className="mt-6 pt-4 border-t border-neutral-100 flex items-center justify-center gap-1.5 text-[11px] text-neutral-400">
           <ShieldCheck className="w-3.5 h-3.5 text-neutral-400 shrink-0" />
-          <span>Real-time authentication via Google Identity</span>
+          <span>Secured with Google Identity</span>
         </div>
       </motion.div>
     </div>

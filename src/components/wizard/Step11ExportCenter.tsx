@@ -1,4 +1,5 @@
 import React, { useState, useMemo } from 'react';
+import { StudioLoader } from '../common/StudioLoader';
 import {
   Sparkles,
   Download,
@@ -40,7 +41,8 @@ import {
   exportSelfHostedFonts,
   exportA11yAuditReport,
   exportProjectJson,
-  exportStarterZip
+  exportStarterZip,
+  STARTER_COMPONENT_FILES
 } from '../../utils/tokenExporters';
 import { generateDesignSystemPdf, downloadVisualBoardPng } from '../../utils/exportGenerators';
 import { auditSemanticContrast, autoFixSemantic } from '../../tokens/contrastEngine';
@@ -58,7 +60,7 @@ export const Step11ExportCenter: React.FC<Step11ExportCenterProps> = ({ project,
   const [isPackaging, setIsPackaging] = useState(false);
   const [isGeneratingPdf, setIsGeneratingPdf] = useState(false);
   const [isGeneratingPng, setIsGeneratingPng] = useState(false);
-  const [selectedTreeFile, setSelectedTreeFile] = useState<string>('src/styles/theme.css');
+  const [selectedTreeFile, setSelectedTreeFile] = useState<string>('theme.css');
   const [statusMessage, setStatusMessage] = useState<string | null>(null);
 
   const tokens = project.tokens;
@@ -137,7 +139,7 @@ export const Step11ExportCenter: React.FC<Step11ExportCenterProps> = ({ project,
 
   const handleDownloadStarterZip = async () => {
     setIsPackaging(true);
-    setStatusMessage('Compiling starter ZIP bundle with 14 token files & components...');
+    setStatusMessage('Compiling starter ZIP bundle with 18 token, component & doc files...');
     trackEvent('export_starter_zip_started');
     try {
       const blob = await exportStarterZip(tokens);
@@ -207,7 +209,7 @@ export const Step11ExportCenter: React.FC<Step11ExportCenterProps> = ({ project,
       title: 'Tailwind CSS 4 Theme',
       filename: 'theme.css',
       category: 'code',
-      badge: 'Modern Vite / Next.js',
+      badge: 'Tailwind CSS v4',
       description: '@theme inline block with automatic OKLCH custom variant dark mappings.',
       getContent: () => exportTailwind4(tokens)
     },
@@ -321,18 +323,21 @@ export const Step11ExportCenter: React.FC<Step11ExportCenterProps> = ({ project,
     }
   ];
 
-  // Starter ZIP file tree structure
+  // Starter ZIP file tree structure (matches actual archive paths in exportStarterZip)
   const starterTreeFiles = [
-    { path: 'src/styles/theme.css', label: 'theme.css (Tailwind 4 @theme)' },
-    { path: 'src/styles/tailwind.v3.config.js', label: 'tailwind.v3.config.js (Tailwind 3)' },
-    { path: 'src/styles/tokens.css', label: 'tokens.css (CSS Custom Properties)' },
-    { path: 'src/styles/tokens.scss', label: 'tokens.scss (SCSS Theme Mixins)' },
-    { path: 'src/tokens/tokens.json', label: 'tokens.json (W3C DTCG Format)' },
-    { path: 'src/tokens/figma.variables.json', label: 'figma.variables.json (Native Figma Modes)' },
-    { path: 'src/tokens/style-dictionary.config.json', label: 'style-dictionary.config.json' },
-    { path: 'src/fonts/fonts.css', label: 'fonts.css (Self-Hosted @font-face)' },
-    { path: 'docs/a11y-audit-report.md', label: 'a11y-audit-report.md (Client Report)' },
-    { path: 'src/tokens/tokens.ts', label: 'tokens.ts (TypeScript Const)' },
+    { path: 'theme.css', label: 'theme.css (Tailwind 4 @theme)' },
+    { path: 'tailwind.v3.config.js', label: 'tailwind.v3.config.js (Tailwind 3)' },
+    { path: 'tokens.css', label: 'tokens.css (CSS Custom Properties)' },
+    { path: 'tokens.scss', label: 'tokens.scss (SCSS Theme Mixins)' },
+    { path: 'tokens.json', label: 'tokens.json (W3C DTCG Format)' },
+    { path: 'tokens.ts', label: 'tokens.ts (TypeScript Const)' },
+    { path: 'shadcn-theme.css', label: 'shadcn-theme.css (shadcn/ui Layer)' },
+    { path: 'tokens.studio.json', label: 'tokens.studio.json (Tokens Studio)' },
+    { path: 'figma.variables.json', label: 'figma.variables.json (Native Figma Modes)' },
+    { path: 'style-dictionary.config.json', label: 'style-dictionary.config.json' },
+    { path: 'fonts.css', label: 'fonts.css (Self-Hosted @font-face)' },
+    { path: 'a11y-audit-report.md', label: 'a11y-audit-report.md (Client Report)' },
+    { path: 'project.dss.json', label: 'project.dss.json (Studio Backup)' },
     { path: 'components/Button.tsx', label: 'components/Button.tsx (Accessible Component)' },
     { path: 'components/Card.tsx', label: 'components/Card.tsx (Accessible Component)' },
     { path: 'components/Input.tsx', label: 'components/Input.tsx (Accessible Component)' },
@@ -340,38 +345,41 @@ export const Step11ExportCenter: React.FC<Step11ExportCenterProps> = ({ project,
     { path: 'README.md', label: 'README.md (Multi-Format Guide)' }
   ];
 
-  const getTreeFileContent = (path: string): string => {
-    switch (path) {
-      case 'src/styles/theme.css':
+  const getTreeFileContent = (filePath: string): string => {
+    switch (filePath) {
+      case 'theme.css':
         return exportTailwind4(tokens);
-      case 'src/styles/tailwind.v3.config.js':
+      case 'tailwind.v3.config.js':
         return exportTailwind3(tokens);
-      case 'src/styles/tokens.css':
+      case 'tokens.css':
         return exportCssVars(tokens);
-      case 'src/styles/tokens.scss':
+      case 'tokens.scss':
         return exportScss(tokens);
-      case 'src/tokens/tokens.json':
+      case 'tokens.json':
         return exportDtcgJson(tokens);
-      case 'src/tokens/figma.variables.json':
-        return exportFigmaVariables(tokens);
-      case 'src/tokens/style-dictionary.config.json':
-        return exportStyleDictionaryConfig(tokens);
-      case 'src/fonts/fonts.css':
-        return exportSelfHostedFonts(tokens);
-      case 'docs/a11y-audit-report.md':
-        return exportA11yAuditReport(tokens);
-      case 'src/tokens/tokens.ts':
+      case 'tokens.ts':
         return exportTypeScript(tokens);
+      case 'shadcn-theme.css':
+        return exportShadcn(tokens);
+      case 'tokens.studio.json':
+        return exportFigmaTokensStudio(tokens);
+      case 'figma.variables.json':
+        return exportFigmaVariables(tokens);
+      case 'style-dictionary.config.json':
+        return exportStyleDictionaryConfig(tokens);
+      case 'fonts.css':
+        return exportSelfHostedFonts(tokens);
+      case 'a11y-audit-report.md':
+        return exportA11yAuditReport(tokens);
+      case 'project.dss.json':
+        return exportProjectJson(tokens);
       case 'components/Button.tsx':
-        return `// Production Accessible Button consuming Design Tokens\nexport const Button = ...`;
       case 'components/Card.tsx':
-        return `// Production Accessible Card consuming Design Tokens\nexport const Card = ...`;
       case 'components/Input.tsx':
-        return `// Production Accessible Input with ARIA error description\nexport const Input = ...`;
       case 'components/Badge.tsx':
-        return `// Production Accessible Status Badge\nexport const Badge = ...`;
+        return STARTER_COMPONENT_FILES[filePath];
       case 'README.md':
-        return `# ${project.name} Design System Starter\n\nRun \`npm install\` then \`npm run dev\` to launch your design system preview.\nImport \`src/styles/theme.css\` in your root entry file.`;
+        return `# ${project.name} Design System Starter\n\nImport \`theme.css\` (Tailwind 4) or \`tokens.css\` in your root entry file and install self-hosted typography via:\n\n\`${fontInstallCommand}\``;
       default:
         return '// File content';
     }
@@ -457,7 +465,7 @@ export const Step11ExportCenter: React.FC<Step11ExportCenterProps> = ({ project,
             <span>Recommended for Developers</span>
           </div>
           <h2 className="text-xl font-bold text-white tracking-tight">
-            Download Complete Vite & Tailwind Starter ZIP
+            Download Complete Website Starter ZIP
           </h2>
           <p className="text-xs text-neutral-300 leading-relaxed">
             Includes all 13 token formats, Style Dictionary config, native Figma Variables, accessible Button/Card/Input/Badge components, and pre-wired font variable imports.
@@ -602,9 +610,10 @@ export const Step11ExportCenter: React.FC<Step11ExportCenterProps> = ({ project,
             <button
               onClick={handleDownloadPdf}
               disabled={isGeneratingPdf}
-              className="px-3 py-1.5 rounded-lg border border-neutral-300 text-xs font-semibold hover:bg-neutral-50 transition-colors cursor-pointer shrink-0 disabled:opacity-50"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-neutral-300 text-xs font-semibold hover:bg-neutral-50 transition-colors cursor-pointer shrink-0 disabled:opacity-50"
             >
-              {isGeneratingPdf ? 'Rendering...' : 'Download PDF'}
+              {isGeneratingPdf && <StudioLoader size="xs" label="Rendering PDF" />}
+              <span>{isGeneratingPdf ? 'Rendering...' : 'Download PDF'}</span>
             </button>
           </div>
 
@@ -622,9 +631,10 @@ export const Step11ExportCenter: React.FC<Step11ExportCenterProps> = ({ project,
             <button
               onClick={handleDownloadPng}
               disabled={isGeneratingPng}
-              className="px-3 py-1.5 rounded-lg border border-neutral-300 text-xs font-semibold hover:bg-neutral-50 transition-colors cursor-pointer shrink-0 disabled:opacity-50"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-neutral-300 text-xs font-semibold hover:bg-neutral-50 transition-colors cursor-pointer shrink-0 disabled:opacity-50"
             >
-              {isGeneratingPng ? 'Rendering...' : 'Download PNG'}
+              {isGeneratingPng && <StudioLoader size="xs" label="Rendering PNG" />}
+              <span>{isGeneratingPng ? 'Rendering...' : 'Download PNG'}</span>
             </button>
           </div>
         </div>

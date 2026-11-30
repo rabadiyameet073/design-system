@@ -137,9 +137,9 @@ export const Step8ImageryStudio: React.FC<Step8ImageryStudioProps> = ({
             },
             {
               id: 'expressive',
-              label: 'Expressive (Spring Physics)',
-              tech: 'stiffness: 280, damping: 22',
-              desc: 'Tactile organic springs on cards and buttons. Luxury editorial character.'
+              label: 'Expressive (Dynamic Motion)',
+              tech: 'Smooth spring transitions',
+              desc: 'Tactile organic movement on cards and buttons. Editorial character.'
             }
           ].map(m => {
             const isSelected = currentMotionLevel === m.id;
@@ -170,7 +170,7 @@ export const Step8ImageryStudio: React.FC<Step8ImageryStudioProps> = ({
         <div>
           <h3 className="text-sm font-bold text-neutral-900 flex items-center gap-2">
             <Boxes className="w-4 h-4 text-neutral-700" />
-            <span>Iconography Engine</span>
+            <span>Icon Style &amp; Library</span>
           </h3>
           <p className="text-xs text-neutral-500 mt-0.5">
             Consistent iconography style across navigation, features, and cards.

@@ -53,6 +53,10 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const [isLoading, setIsLoading] = useState<boolean>(false);
   const [authError, setAuthError] = useState<string | null>(null);
   const [isOAuthModalOpen, setIsOAuthModalOpen] = useState(false);
+  const userRef = React.useRef<OAuthUser | null>(user);
+  useEffect(() => {
+    userRef.current = user;
+  }, [user]);
 
   const setGoogleClientId = useCallback((newId: string) => {
     setGoogleClientIdState(newId);
@@ -144,9 +148,11 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         const saved = localStorage.getItem(STORAGE_KEY_AUTH);
         if (saved) {
           const parsed = JSON.parse(saved);
-          if (parsed?.id && (!user || user.id !== parsed.id)) {
+          if (parsed?.id && (!userRef.current || userRef.current.id !== parsed.id)) {
             setUser(parsed);
           }
+        } else if (userRef.current) {
+          setUser(null);
         }
       } catch (e) {}
     };
@@ -157,7 +163,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       window.removeEventListener('storage', handleStorageChange);
       window.removeEventListener('focus', handleFocus);
     };
-  }, [user]);
+  }, []);
 
   // 3. Listen for OAuth popup postMessage callback events with strict same-origin check per S7
   useEffect(() => {
@@ -284,28 +290,32 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
               }
 
               try {
-                // Fetch verified profile directly from Google
-                const userRes = await fetch('https://www.googleapis.com/oauth2/v3/userinfo', {
-                  headers: { Authorization: `Bearer ${tokenResponse.access_token}` }
+                // Verify access token server-side so dss_session HttpOnly cookie is issued
+                const sessionRes = await fetch('/api/auth/google-token', {
+                  method: 'POST',
+                  headers: { 'Content-Type': 'application/json' },
+                  body: JSON.stringify({ accessToken: tokenResponse.access_token })
                 });
 
-                if (!userRes.ok) {
-                  throw new Error('Failed to fetch user profile from Google');
+                if (!sessionRes.ok) {
+                  const errData = (await sessionRes.json().catch(() => ({}))) as any;
+                  throw new Error(errData.error || 'Failed to verify Google session with server');
                 }
 
-                const profile = await userRes.json();
+                const sessionData = await sessionRes.json();
+                const profile = sessionData.user;
 
                 // Never store accessToken on client per S8
                 const realUser: OAuthUser = {
-                  id: profile.sub || `google_${Date.now()}`,
-                  uid: profile.sub || `google_${Date.now()}`,
-                  name: profile.name || profile.given_name || 'Google User',
+                  id: profile.id || `google_${Date.now()}`,
+                  uid: profile.id || `google_${Date.now()}`,
+                  name: profile.name || 'Google User',
                   email: profile.email,
-                  avatar: profile.picture || generateInitialsAvatar(profile.name || profile.email),
+                  avatar: profile.avatar || generateInitialsAvatar(profile.name || profile.email),
                   provider: 'google',
                   scope: 'openid email profile',
-                  emailVerified: profile.email_verified ?? true,
-                  authenticatedAt: Date.now()
+                  emailVerified: true,
+                  authenticatedAt: profile.authenticatedAt || Date.now()
                 };
 
                 setUser(realUser);

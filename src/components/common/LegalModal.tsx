@@ -151,7 +151,7 @@ export const LegalModal: React.FC<LegalModalProps> = ({
           {/* Footer */}
           <div className="px-6 py-3 border-t border-neutral-100 bg-neutral-50/50 flex items-center justify-between">
             <span className="text-[11px] text-neutral-400 font-mono">
-              Version 1.0.0 · Updated October 2026
+              Design System Studio · Legal &amp; Privacy
             </span>
             <button
               onClick={onClose}

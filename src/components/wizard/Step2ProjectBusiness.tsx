@@ -13,6 +13,7 @@ import {
   Check
 } from 'lucide-react';
 import { DesignProject } from '../../types/designSystem';
+import { StudioLoader } from '../common/StudioLoader';
 import { generateFullTypeScale } from '../../utils/typeScale';
 import { getScriptMeta } from '../../preview/i18n/localizeContent';
 
@@ -303,7 +304,11 @@ export const Step2ProjectBusiness: React.FC<Step2ProjectBusinessProps> = ({ proj
             disabled={isAiGenerating}
             className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-neutral-300 bg-white hover:bg-neutral-50 text-xs font-semibold text-neutral-800 transition-colors shadow-2xs cursor-pointer"
           >
-            <Wand2 className={`w-3.5 h-3.5 text-amber-500 ${isAiGenerating ? 'animate-spin' : ''}`} />
+            {isAiGenerating ? (
+              <StudioLoader size="xs" label="Generating" />
+            ) : (
+              <Wand2 className="w-3.5 h-3.5 text-amber-500" />
+            )}
             <span>{isAiGenerating ? 'Generating...' : 'AI Context Autofill'}</span>
           </button>
         </div>

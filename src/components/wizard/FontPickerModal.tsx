@@ -3,6 +3,7 @@ import { Search, X, Check, Filter, Sparkles, Globe, Sliders, ArrowUpDown } from 
 import { FontMeta } from '../../utils/typeScale';
 import fontsSnapshot from '../../data/fonts.snapshot.json';
 import { useFocusTrap } from '../../utils/useFocusTrap';
+import { StudioLoader } from '../common/StudioLoader';
 
 interface FontPickerModalProps {
   isOpen: boolean;
@@ -413,8 +414,9 @@ export const FontPickerModal: React.FC<FontPickerModalProps> = ({
           onMouseLeave={() => onClearHover?.()}
         >
           {loading ? (
-            <div className="py-12 text-center text-xs text-neutral-400 font-mono animate-pulse">
-              Loading verified typography catalog...
+            <div className="py-12 flex flex-col items-center justify-center gap-3 text-xs text-neutral-500 font-mono">
+              <StudioLoader size="sm" label="Loading verified typography catalog" />
+              <span>Loading verified typography catalog...</span>
             </div>
           ) : filteredFonts.length === 0 ? (
             <div className="py-12 text-center text-xs text-neutral-500">

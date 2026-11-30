@@ -59,6 +59,8 @@ import { WizardWorkspaceStage } from './components/wizard/WizardWorkspaceStage';
 import { KeyboardShortcutsModal } from './components/common/KeyboardShortcutsModal';
 import { LegalModal } from './components/common/LegalModal';
 import { ConfirmModal } from './components/common/ConfirmModal';
+import { IntroCurtain } from './components/common/IntroCurtain';
+import { StudioThemeProvider } from './context/StudioThemeContext';
 
 import { DesignProject } from './types/designSystem';
 import {
@@ -364,10 +366,13 @@ function MainStudio() {
       setFuture(f => [activeProject, ...f]);
       setHistory(h => h.slice(0, h.length - 1));
       saveProject(prev);
+      if (user) {
+        saveProjectToCloud(user.id, prev).catch(e => logger.warn('Cloud undo sync notice:', e));
+      }
       setProjects(list => list.map(p => p.id === prev.id ? prev : p));
       setToastMessage('Undone last action');
     }
-  }, [history, activeProject]);
+  }, [history, activeProject, user]);
 
   const handleRedo = useCallback(() => {
     if (future.length > 0) {
@@ -375,10 +380,13 @@ function MainStudio() {
       setHistory(h => [...h, activeProject]);
       setFuture(f => f.slice(1));
       saveProject(next);
+      if (user) {
+        saveProjectToCloud(user.id, next).catch(e => logger.warn('Cloud redo sync notice:', e));
+      }
       setProjects(list => list.map(p => p.id === next.id ? next : p));
       setToastMessage('Redone action');
     }
-  }, [future, activeProject]);
+  }, [future, activeProject, user]);
 
   // Step Navigation handlers
   const canContinue = React.useMemo(() => {
@@ -825,6 +833,8 @@ function MainStudio() {
 
   return (
     <div className="min-h-screen bg-neutral-50 text-neutral-900 flex flex-col font-sans">
+      <IntroCurtain enabled={view === 'landing'} />
+
       {/* Accessible Skip Link (WCAG 2.2 SC 2.4.1) */}
       <a
         href="#main-content"
@@ -855,8 +865,18 @@ function MainStudio() {
               onOpenLegal={(tab) => setLegalModal({ isOpen: true, tab })}
               onImportProject={project => {
                 refreshProjectsList();
+                setActiveId(project.id);
                 setActiveProjectId(project.id);
-                handleSetView('workspace');
+                if (user?.id) {
+                  saveProjectToCloud(user.id, project).catch(e => logger.warn('Cloud import sync notice:', e));
+                }
+                setView('workspace');
+                try {
+                  localStorage.setItem(VIEW_STORAGE_KEY, 'workspace');
+                } catch {
+                  // storage restricted
+                }
+                navigateToRoute({ view: 'workspace', projectId: project.id });
               }}
             />
           )}
@@ -990,8 +1010,10 @@ function MainStudio() {
 
 export default function App() {
   return (
-    <AuthProvider>
-      <MainStudio />
-    </AuthProvider>
+    <StudioThemeProvider>
+      <AuthProvider>
+        <MainStudio />
+      </AuthProvider>
+    </StudioThemeProvider>
   );
 }

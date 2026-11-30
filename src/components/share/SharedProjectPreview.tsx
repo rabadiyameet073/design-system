@@ -5,6 +5,7 @@ import { LiveWebsitePreview } from '../preview/LiveWebsitePreview';
 import { exportStarterZip } from '../../utils/tokenExporters';
 import { createNewProject } from '../../data/sampleProjects';
 import { DesignProject } from '../../types/designSystem';
+import { StudioLoader } from '../common/StudioLoader';
 
 interface SharedProjectPreviewProps {
   tokens: DesignTokens;
@@ -77,7 +78,7 @@ export const SharedProjectPreview: React.FC<SharedProjectPreviewProps> = ({
             disabled={isExporting}
             className="px-3.5 py-1.5 rounded-lg bg-neutral-800 hover:bg-neutral-700 text-white text-xs font-semibold flex items-center gap-1.5 border border-neutral-700 cursor-pointer disabled:opacity-50"
           >
-            <Download className="w-3.5 h-3.5" />
+            {isExporting ? <StudioLoader size="xs" label="Packaging starter" /> : <Download className="w-3.5 h-3.5" />}
             <span>{isExporting ? 'Packaging...' : 'Download Starter'}</span>
           </button>
 
