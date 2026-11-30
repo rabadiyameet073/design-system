@@ -51,7 +51,7 @@ const PHD_MENTORS: AcademicMentor[] = [
     degree: 'Ph.D. in Stem Cell & Regenerative Biology',
     institution: 'Harvard University',
     department: 'Department of Molecular and Cellular Biology',
-    avatar: '/src/assets/images/hero_founder_studio_1792316645323.jpg',
+    avatar: '/images/previews/hero_founder_studio_1792316645323.jpg',
     specialties: ['CRISPR-Cas9', 'Cancer Genomics', 'Synthetic Biology'],
     bio: 'Lead postdoctoral fellow investigating targeted epigenetic therapeutics. Mentored 14 fellows now studying at Harvard, Yale, and Stanford.'
   },
@@ -60,7 +60,7 @@ const PHD_MENTORS: AcademicMentor[] = [
     degree: 'Ph.D. in Computer Science & Artificial Intelligence',
     institution: 'Stanford University',
     department: 'Stanford AI Laboratory (SAIL)',
-    avatar: '/src/assets/images/preview_saas_metrics_1792316645998.jpg',
+    avatar: '/images/previews/preview_saas_metrics_1792316645998.jpg',
     specialties: ['Physics-Informed Neural Networks', 'Diffusion Models', 'Autonomous Systems'],
     bio: 'Research scientist publishing in NeurIPS, ICML, and CVPR. Specializes in guiding high school scholars through novel algorithmic publications.'
   },
@@ -69,7 +69,7 @@ const PHD_MENTORS: AcademicMentor[] = [
     degree: 'Ph.D. in Economics & Public Policy',
     institution: 'University of Oxford',
     department: 'Department of Economics & Nuffield College',
-    avatar: '/src/assets/images/preview_editorial_arch_1792316647413.jpg',
+    avatar: '/images/previews/preview_editorial_arch_1792316647413.jpg',
     specialties: ['Behavioral Economics', 'Algorithmic Game Theory', 'Development Policy'],
     bio: 'Former consultant to the World Bank and IMF. Guides students in rigorous empirical econometric modeling and international journal submissions.'
   },
@@ -78,7 +78,7 @@ const PHD_MENTORS: AcademicMentor[] = [
     degree: 'Ph.D. in Physics & Quantum Information',
     institution: 'University of Cambridge',
     department: 'Cavendish Laboratory',
-    avatar: '/src/assets/images/preview_ecommerce_ceramics_1792316645917.jpg',
+    avatar: '/images/previews/preview_ecommerce_ceramics_1792316645917.jpg',
     specialties: ['Quantum Computing', 'Acoustic Metamaterials', 'Superconductivity'],
     bio: 'Fellow at Trinity College researching topological wave systems. Multiple mentees recognized as Regeneron STS and ISEF finalists.'
   }
@@ -178,7 +178,7 @@ const PROGRAM_TIERS = [
   {
     name: 'Individual Research Scholar Track',
     duration: '12 Weeks',
-    intensity: '4â€“6 Hours / Week',
+    intensity: '4–6 Hours / Week',
     featured: false,
     badge: 'Foundation Program',
     description: 'Work 1-on-1 with a PhD researcher to master academic literature, develop an original thesis, and produce a publication-length research paper.',
@@ -194,7 +194,7 @@ const PROGRAM_TIERS = [
   {
     name: 'Premium Publication & Symposium Track',
     duration: '16 Weeks',
-    intensity: '5â€“7 Hours / Week',
+    intensity: '5–7 Hours / Week',
     featured: true,
     badge: 'Most Popular for Ivy Applicants',
     description: 'Everything in the Individual Program plus dedicated journal publication management, symposium defense prep, and competition coaching.',
@@ -211,7 +211,7 @@ const PROGRAM_TIERS = [
   {
     name: 'Foundational Research Fellowship',
     duration: '24 Weeks',
-    intensity: '6â€“8 Hours / Week',
+    intensity: '6–8 Hours / Week',
     featured: false,
     badge: 'Advanced Interdisciplinary',
     description: 'For scholars aiming to complete multi-phase research or dual-discipline investigations (e.g. AI + Medicine or Economics + Data Science).',
@@ -359,53 +359,53 @@ export const EducationTemplate: React.FC<TemplateProps> = ({
       {/* 1. Admissions Alert Top Banner */}
       {isSectionEnabled('announcement') && (
         <aside aria-label="Announcement" className="w-full py-2.5 px-4 bg-[var(--color-action-primary)] text-[var(--color-action-primary-fg)] text-xs text-center font-medium tracking-wide flex items-center justify-center gap-3">
-          <GraduationCap className="w-3.5 h-3.5 opacity-90" />
-          <span className="font-bold">Applications Now Open:</span>
-          <span>Fall 2026 Research Fellowship Cohort Â· Limited to 150 Fellows Worldwide</span>
-          <span className="hidden sm:inline">Â· Priority Financial Aid Deadline Approaching</span>
+          <GraduationCap className="w-3.5 h-3.5 opacity-90 shrink-0" />
+          <span className="font-bold shrink-0">Applications Now Open:</span>
+          <span className="truncate">Fall 2026 Research Fellowship Cohort · Limited to 150 Fellows Worldwide</span>
+          <span className="hidden lg:inline shrink-0">· Priority Financial Aid Deadline Approaching</span>
         </aside>
       )}
 
       {/* 2. Prestigious Academic Header */}
       <header className="sticky top-0 z-40 w-full backdrop-blur-md bg-[var(--color-bg-default)]/95 border-b border-[var(--color-border-default)] transition-colors">
-        <div className="max-w-7xl mx-auto px-6 sm:px-8 h-18 flex items-center justify-between gap-6">
+        <div className="max-w-7xl mx-auto px-4 sm:px-8 min-h-18 py-2.5 flex items-center justify-between gap-4 lg:gap-6">
           {/* Logo & Crest */}
-          <div className="flex items-center gap-3">
-            <div className="w-8 h-8 rounded-lg bg-[var(--color-action-primary)] text-[var(--color-action-primary-fg)] flex items-center justify-center font-serif font-black text-base shadow-sm">
+          <div className="flex items-center gap-3 min-w-0">
+            <div className="w-8 h-8 rounded-lg bg-[var(--color-action-primary)] text-[var(--color-action-primary-fg)] flex items-center justify-center font-serif font-black text-base shadow-sm shrink-0">
               <BookOpen className="w-4 h-4" />
             </div>
-            <div className="text-left">
+            <div className="text-left min-w-0">
               <span
-                className="text-base sm:text-lg font-black tracking-tight text-[var(--color-fg-default)] block leading-none"
+                className="text-base sm:text-lg font-black tracking-tight text-[var(--color-fg-default)] block leading-tight truncate whitespace-nowrap max-w-[200px] sm:max-w-[260px]"
                 style={{ fontFamily: 'var(--font-heading)' }}
               >
                 {brandName}
               </span>
-              <span className="text-[10px] font-mono tracking-widest text-[var(--color-fg-muted)] uppercase">
-                Academic Research Fellowship
+              <span className="text-[10px] font-mono tracking-widest text-[var(--color-fg-muted)] uppercase block truncate whitespace-nowrap max-w-[200px] sm:max-w-[260px] mt-0.5">
+                {content?.label || 'Academic Research Fellowship'}
               </span>
             </div>
           </div>
 
           {/* Navigation Links */}
-          <nav className="hidden lg:flex items-center gap-7 text-xs font-semibold tracking-wide text-[var(--color-fg-muted)]">
-            <a href="#how-it-works" className="hover:text-[var(--color-fg-default)] transition-colors">How It Works</a>
-            <a href="#disciplines" className="hover:text-[var(--color-fg-default)] transition-colors">Research Fields</a>
-            <a href="#programs" className="hover:text-[var(--color-fg-default)] transition-colors">Programs & Tiers</a>
-            <a href="#mentors" className="hover:text-[var(--color-fg-default)] transition-colors">PhD Mentors</a>
-            <a href="#publications" className="hover:text-[var(--color-fg-default)] transition-colors">Publications & Admits</a>
-            <a href="#faq" className="hover:text-[var(--color-fg-default)] transition-colors">Admissions FAQ</a>
+          <nav className="hidden lg:flex items-center gap-4 xl:gap-6 text-xs font-semibold tracking-wide text-[var(--color-fg-muted)] shrink-0">
+            <a href="#how-it-works" className="hover:text-[var(--color-fg-default)] transition-colors whitespace-nowrap">How It Works</a>
+            <a href="#disciplines" className="hover:text-[var(--color-fg-default)] transition-colors whitespace-nowrap">Disciplines</a>
+            <a href="#programs" className="hover:text-[var(--color-fg-default)] transition-colors whitespace-nowrap">Programs</a>
+            <a href="#mentors" className="hover:text-[var(--color-fg-default)] transition-colors whitespace-nowrap">PhD Mentors</a>
+            <a href="#publications" className="hover:text-[var(--color-fg-default)] transition-colors whitespace-nowrap">Publications</a>
+            <a href="#faq" className="hover:text-[var(--color-fg-default)] transition-colors whitespace-nowrap">FAQ</a>
           </nav>
 
           {/* Action CTAs */}
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-3 shrink-0">
             <a
               href="#admissions"
-              className="px-5 py-2.5 text-xs font-bold tracking-wide transition-all shadow-[var(--shadow-sm)] hover:opacity-90 cursor-pointer flex items-center gap-2"
+              className="px-4 sm:px-5 py-2.5 text-xs font-bold tracking-wide transition-all shadow-[var(--shadow-sm)] hover:opacity-90 cursor-pointer flex items-center gap-2 whitespace-nowrap shrink-0"
               style={getPrimaryBtnStyle()}
             >
               <span>Apply for Fellowship</span>
-              <ArrowRight className="w-3.5 h-3.5" />
+              <ArrowRight className="w-3.5 h-3.5 shrink-0" />
             </a>
           </div>
         </div>
@@ -433,7 +433,7 @@ export const EducationTemplate: React.FC<TemplateProps> = ({
             {/* Subtitle */}
             <p className="text-base sm:text-xl text-[var(--color-fg-muted)] max-w-2xl mx-auto leading-relaxed">
               {subtitle ||
-                'Work individually alongside doctoral scholars and fellows from Harvard, Oxford, Stanford, and MIT. Author an original, publication-ready research paper and stand out in the worldâ€™s most selective university admissions.'}
+                'Work individually alongside doctoral scholars and fellows from Harvard, Oxford, Stanford, and MIT. Author an original, publication-ready research paper and stand out in the world’s most selective university admissions.'}
             </p>
 
             {/* CTAs */}
@@ -622,7 +622,7 @@ export const EducationTemplate: React.FC<TemplateProps> = ({
                 <div className="p-8 sm:p-12 rounded-3xl border border-[var(--color-border-default)] bg-[var(--color-bg-default)] shadow-xl grid grid-cols-1 lg:grid-cols-12 gap-8 items-center text-left">
                   <div className="lg:col-span-7 space-y-5">
                     <span className="text-xs font-mono font-bold tracking-widest text-[var(--color-action-primary)] uppercase">
-                      Featured Field Â· {current.name}
+                      Featured Field · {current.name}
                     </span>
                     <h3
                       className="text-2xl sm:text-3xl font-black text-[var(--color-fg-default)] leading-snug"
@@ -659,7 +659,7 @@ export const EducationTemplate: React.FC<TemplateProps> = ({
                     <div className="space-y-3 text-xs">
                       <div className="p-3 rounded-xl bg-[var(--color-bg-default)] border border-[var(--color-border-default)] flex items-center justify-between">
                         <span>Expected Manuscript Length</span>
-                        <strong className="font-mono">15â€“20 Pages</strong>
+                        <strong className="font-mono">15–20 Pages</strong>
                       </div>
                       <div className="p-3 rounded-xl bg-[var(--color-bg-default)] border border-[var(--color-border-default)] flex items-center justify-between">
                         <span>Journal Target Level</span>
@@ -728,7 +728,7 @@ export const EducationTemplate: React.FC<TemplateProps> = ({
                         <Clock className="w-3.5 h-3.5" />
                         {tier.duration}
                       </span>
-                      <span>Â·</span>
+                      <span>·</span>
                       <span>{tier.intensity}</span>
                     </div>
                     <p className="text-xs text-[var(--color-fg-muted)] leading-relaxed">
@@ -786,7 +786,7 @@ export const EducationTemplate: React.FC<TemplateProps> = ({
                 Mentorship by Vetted PhD Scholars
               </h2>
               <p className="text-xs sm:text-sm text-[var(--color-fg-muted)] leading-relaxed">
-                Our mentors are active researchers and doctoral candidates from the worldâ€™s foremost academic institutions.
+                Our mentors are active researchers and doctoral candidates from the world’s foremost academic institutions.
               </p>
             </div>
 
@@ -919,9 +919,9 @@ export const EducationTemplate: React.FC<TemplateProps> = ({
 
                   <div className="flex flex-wrap items-center gap-4 text-xs text-[var(--color-fg-muted)] pt-1">
                     <span className="font-semibold text-[var(--color-fg-default)]">{pub.student}</span>
-                    <span>Â·</span>
+                    <span>·</span>
                     <span>{pub.mentor}</span>
-                    <span>Â·</span>
+                    <span>·</span>
                     <span className="font-mono text-[var(--color-action-primary)]">{pub.journal}</span>
                   </div>
                 </div>
@@ -953,21 +953,21 @@ export const EducationTemplate: React.FC<TemplateProps> = ({
                   quote:
                     'Working 1-on-1 with my Harvard mentor was the defining intellectual experience of my high school years. Writing a real 18-page manuscript and having it published gave my Stanford application a level of academic depth that ordinary grades could never match.',
                   author: 'Aarav Patel',
-                  role: 'Stanford University â€˜29 (Admitted Early Action)',
+                  role: 'Stanford University ‘29 (Admitted Early Action)',
                   stars: 5
                 },
                 {
                   quote:
-                    'As a parent, I was blown away by the seriousness of the doctoral mentorship. My daughter wasnâ€™t just given reading assignments; she was taught how to code simulations in Python and formulate novel hypotheses. She is now thriving at MIT.',
+                    'As a parent, I was blown away by the seriousness of the doctoral mentorship. My daughter wasn’t just given reading assignments; she was taught how to code simulations in Python and formulate novel hypotheses. She is now thriving at MIT.',
                   author: 'Dr. Michael Chen',
-                  role: 'Parent of MIT â€˜29 Fellow',
+                  role: 'Parent of MIT ‘29 Fellow',
                   stars: 5
                 },
                 {
                   quote:
                     'The publication advisor walked me step-by-step through peer-review revisions. Defending my research during college interviews gave me tremendous confidence. I was accepted to Oxford and Cambridge.',
                   author: 'Claire V.',
-                  role: 'University of Cambridge â€˜29 Scholar',
+                  role: 'University of Cambridge ‘29 Scholar',
                   stars: 5
                 }
               ].map((test, i) => (
@@ -1137,7 +1137,7 @@ export const EducationTemplate: React.FC<TemplateProps> = ({
         </div>
 
         <div className="max-w-7xl mx-auto pt-6 border-t border-[var(--color-border-default)] flex flex-col sm:flex-row items-center justify-between gap-4 text-[11px]">
-          <p>Â© {new Date().getFullYear()} {brandName}. All rights reserved.</p>
+          <p>© {new Date().getFullYear()} {brandName}. All rights reserved.</p>
           <div className="flex items-center gap-6">
             <a href="#faq" className="hover:text-[var(--color-fg-default)]">Academic Honor Code</a>
             <a href="#faq" className="hover:text-[var(--color-fg-default)]">Privacy Policy</a>

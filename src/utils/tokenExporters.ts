@@ -821,34 +821,8 @@ export function exportProjectJson(tokens: DesignTokens): string {
   return JSON.stringify(exportDoc, null, 2);
 }
 
-/**
- * 14. Complete Starter ZIP (Tokens + Fonts + Components + Style Dictionary)
- */
-export async function exportStarterZip(tokens: DesignTokens): Promise<Blob> {
-  const { default: JSZip } = await import('jszip');
-  const zip = new JSZip();
-  const folderName = `${tokens.meta.slug || 'design_system'}_starter`;
-  const folder = zip.folder(folderName) || zip;
-
-  // Code token formats
-  folder.file('theme.css', exportTailwind4(tokens));
-  folder.file('tailwind.v3.config.js', exportTailwind3(tokens));
-  folder.file('tokens.css', exportCssVars(tokens));
-  folder.file('tokens.scss', exportScss(tokens));
-  folder.file('tokens.json', exportDtcgJson(tokens));
-  folder.file('tokens.ts', exportTypeScript(tokens));
-  folder.file('shadcn-theme.css', exportShadcn(tokens));
-  folder.file('tokens.studio.json', exportFigmaTokensStudio(tokens));
-  folder.file('figma.variables.json', exportFigmaVariables(tokens));
-  folder.file('style-dictionary.config.json', exportStyleDictionaryConfig(tokens));
-  folder.file('fonts.css', exportSelfHostedFonts(tokens));
-  folder.file('a11y-audit-report.md', exportA11yAuditReport(tokens));
-  folder.file('project.dss.json', exportProjectJson(tokens));
-
-  // Accessible production components that consume the tokens
-  folder.file(
-    'components/Button.tsx',
-    `import React from 'react';
+export const STARTER_COMPONENT_FILES: Record<string, string> = {
+  'components/Button.tsx': `import React from 'react';
 
 export interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
   variant?: 'primary' | 'secondary' | 'outline' | 'ghost' | 'destructive';
@@ -864,7 +838,7 @@ export const Button: React.FC<ButtonProps> = ({
   ...props
 }) => {
   const baseStyles = 'inline-flex items-center justify-center font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 disabled:opacity-50 disabled:pointer-events-none rounded-[var(--radius-md)]';
-  
+
   const sizeStyles = {
     sm: 'h-8 px-3 text-xs',
     md: 'h-10 px-4 text-sm',
@@ -888,12 +862,8 @@ export const Button: React.FC<ButtonProps> = ({
     </button>
   );
 };
-`
-  );
-
-  folder.file(
-    'components/Card.tsx',
-    `import React from 'react';
+`,
+  'components/Card.tsx': `import React from 'react';
 
 export interface CardProps extends React.HTMLAttributes<HTMLDivElement> {
   variant?: 'flat' | 'outlined' | 'elevated';
@@ -907,7 +877,7 @@ export const Card: React.FC<CardProps> = ({
   ...props
 }) => {
   const baseStyles = 'rounded-[var(--radius-lg)] p-6 transition-shadow';
-  
+
   const variantStyles = {
     flat: 'bg-[var(--color-bg-surface)]',
     outlined: 'bg-[var(--color-bg-surface)] border border-[var(--color-border-default)]',
@@ -923,12 +893,8 @@ export const Card: React.FC<CardProps> = ({
     </div>
   );
 };
-`
-  );
-
-  folder.file(
-    'components/Input.tsx',
-    `import React from 'react';
+`,
+  'components/Input.tsx': `import React from 'react';
 
 export interface InputProps extends React.InputHTMLAttributes<HTMLInputElement> {
   label?: string;
@@ -976,12 +942,8 @@ export const Input: React.FC<InputProps> = ({
     </div>
   );
 };
-`
-  );
-
-  folder.file(
-    'components/Badge.tsx',
-    `import React from 'react';
+`,
+  'components/Badge.tsx': `import React from 'react';
 
 export interface BadgeProps extends React.HTMLAttributes<HTMLSpanElement> {
   variant?: 'solid' | 'subtle' | 'outline';
@@ -1041,7 +1003,36 @@ export const Badge: React.FC<BadgeProps> = ({
   );
 };
 `
-  );
+};
+
+/**
+ * 14. Complete Starter ZIP (Tokens + Fonts + Components + Style Dictionary)
+ */
+export async function exportStarterZip(tokens: DesignTokens): Promise<Blob> {
+  const { default: JSZip } = await import('jszip');
+  const zip = new JSZip();
+  const folderName = `${tokens.meta.slug || 'design_system'}_starter`;
+  const folder = zip.folder(folderName) || zip;
+
+  // Code token formats
+  folder.file('theme.css', exportTailwind4(tokens));
+  folder.file('tailwind.v3.config.js', exportTailwind3(tokens));
+  folder.file('tokens.css', exportCssVars(tokens));
+  folder.file('tokens.scss', exportScss(tokens));
+  folder.file('tokens.json', exportDtcgJson(tokens));
+  folder.file('tokens.ts', exportTypeScript(tokens));
+  folder.file('shadcn-theme.css', exportShadcn(tokens));
+  folder.file('tokens.studio.json', exportFigmaTokensStudio(tokens));
+  folder.file('figma.variables.json', exportFigmaVariables(tokens));
+  folder.file('style-dictionary.config.json', exportStyleDictionaryConfig(tokens));
+  folder.file('fonts.css', exportSelfHostedFonts(tokens));
+  folder.file('a11y-audit-report.md', exportA11yAuditReport(tokens));
+  folder.file('project.dss.json', exportProjectJson(tokens));
+
+  // Accessible production components that consume the tokens
+  for (const [componentPath, source] of Object.entries(STARTER_COMPONENT_FILES)) {
+    folder.file(componentPath, source);
+  }
 
   const headingFamily = tokens.typography.roles.heading?.family || 'Fraunces';
   const bodyFamily = tokens.typography.roles.body?.family || 'DM Sans';

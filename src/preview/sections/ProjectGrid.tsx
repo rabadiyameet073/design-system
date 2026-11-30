@@ -1,4 +1,4 @@
-import React from 'react';
+﻿import React from 'react';
 
 export interface ProjectGridProps {
   id?: string;
@@ -14,13 +14,13 @@ export const ProjectGrid: React.FC<ProjectGridProps> = ({
       name: 'The Pavilion at Oakhaven',
       location: 'Zurich, Switzerland',
       year: '2026',
-      image: '/src/assets/images/preview_editorial_arch_1792316647413.jpg'
+      image: '/images/previews/preview_editorial_arch_1792316647413.jpg'
     },
     {
       name: 'Resonator Sound Studio',
       location: 'Kyoto, Japan',
       year: '2025',
-      image: '/src/assets/images/preview_ecommerce_ceramics_1792316645917.jpg'
+      image: '/images/previews/preview_ecommerce_ceramics_1792316645917.jpg'
     }
   ];
 

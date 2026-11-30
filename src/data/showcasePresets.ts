@@ -1,9 +1,9 @@
-import { DesignProject } from '../types/designSystem';
+﻿import { DesignProject } from '../types/designSystem';
 import { CategoryId } from '../tokens/types';
 import { COLOR_PALETTES } from './palettes';
 import { TYPOGRAPHY_PAIRINGS } from './typographyPairs';
 import { VISUAL_DIRECTIONS } from './visualDirections';
-import { WEBSITE_TYPES, WebsiteTypeDefinition } from './websiteTypes';
+import { WEBSITE_TYPES, WebsiteTypeDefinition, resolveCategoryId } from './websiteTypes';
 import { SAMPLE_PROJECT_CERAMICS, SAMPLE_PROJECT_SAAS } from './sampleProjects';
 import { createDefaultTokens } from '../tokens/defaultTokens';
 
@@ -40,7 +40,7 @@ const BRAND_PROFILES: Record<string, BrandProfile> = {
     paletteId: 'warm-terracotta',
     directionId: 'minimal-editorial',
     pairingId: 'fraunces-dmsans',
-    heroImage: '/src/assets/images/preview_ecommerce_ceramics_1792316645917.jpg',
+    heroImage: '/images/previews/preview_ecommerce_ceramics_1792316645917.jpg',
   },
   fashion: {
     brandName: 'Atelier Noir',
@@ -50,7 +50,7 @@ const BRAND_PROFILES: Record<string, BrandProfile> = {
     paletteId: 'monochrome-luxury',
     directionId: 'minimal-editorial',
     pairingId: 'fraunces-dmsans',
-    heroImage: '/src/assets/images/preview_ecommerce_ceramics_1792316645917.jpg',
+    heroImage: '/images/previews/preview_ecommerce_ceramics_1792316645917.jpg',
   },
   electronics: {
     brandName: 'VoltAudio Labs',
@@ -60,7 +60,7 @@ const BRAND_PROFILES: Record<string, BrandProfile> = {
     paletteId: 'slate-cyan',
     directionId: 'clean-tech',
     pairingId: 'michroma-premium',
-    heroImage: '/src/assets/images/preview_saas_metrics_1792316645998.jpg',
+    heroImage: '/images/previews/preview_saas_metrics_1792316645998.jpg',
   },
   beauty: {
     brandName: 'Aura Botanica',
@@ -70,7 +70,7 @@ const BRAND_PROFILES: Record<string, BrandProfile> = {
     paletteId: 'blush-sand',
     directionId: 'soft-neutral',
     pairingId: 'fraunces-dmsans',
-    heroImage: '/src/assets/images/preview_ecommerce_ceramics_1792316645917.jpg',
+    heroImage: '/images/previews/preview_ecommerce_ceramics_1792316645917.jpg',
   },
   luxury: {
     brandName: 'Aurelia Fine Jewelry & Horology',
@@ -80,7 +80,7 @@ const BRAND_PROFILES: Record<string, BrandProfile> = {
     paletteId: 'champagne-noir',
     directionId: 'premium-luxury',
     pairingId: 'playfair-dmsans',
-    heroImage: '/src/assets/images/preview_editorial_arch_1792316647413.jpg',
+    heroImage: '/images/previews/preview_editorial_arch_1792316647413.jpg',
   },
   membership: {
     brandName: 'Private Reserve Club',
@@ -90,7 +90,7 @@ const BRAND_PROFILES: Record<string, BrandProfile> = {
     paletteId: 'champagne-noir',
     directionId: 'premium-luxury',
     pairingId: 'playfair-dmsans',
-    heroImage: '/src/assets/images/preview_editorial_arch_1792316647413.jpg',
+    heroImage: '/images/previews/preview_editorial_arch_1792316647413.jpg',
   },
   'saas-product': {
     brandName: 'Synapse Data Flow',
@@ -100,7 +100,7 @@ const BRAND_PROFILES: Record<string, BrandProfile> = {
     paletteId: 'indigo-flow',
     directionId: 'modern-product',
     pairingId: 'outfit-jakarta',
-    heroImage: '/src/assets/images/preview_saas_metrics_1792316645998.jpg',
+    heroImage: '/images/previews/preview_saas_metrics_1792316645998.jpg',
   },
   'ai-tool': {
     brandName: 'Cortex Neural Copilot',
@@ -110,7 +110,7 @@ const BRAND_PROFILES: Record<string, BrandProfile> = {
     paletteId: 'electric-teal',
     directionId: 'clean-tech',
     pairingId: 'zen-dots-michroma',
-    heroImage: '/src/assets/images/preview_saas_metrics_1792316645998.jpg',
+    heroImage: '/images/previews/preview_saas_metrics_1792316645998.jpg',
   },
   'admin-dashboard': {
     brandName: 'Pulse Telemetry Console',
@@ -120,7 +120,7 @@ const BRAND_PROFILES: Record<string, BrandProfile> = {
     paletteId: 'slate-cyan',
     directionId: 'clean-tech',
     pairingId: 'michroma-premium',
-    heroImage: '/src/assets/images/preview_saas_metrics_1792316645998.jpg',
+    heroImage: '/images/previews/preview_saas_metrics_1792316645998.jpg',
   },
   documentation: {
     brandName: 'Reflect API Engine',
@@ -130,7 +130,7 @@ const BRAND_PROFILES: Record<string, BrandProfile> = {
     paletteId: 'terminal-dark',
     directionId: 'clean-tech',
     pairingId: 'outfit-jakarta',
-    heroImage: '/src/assets/images/preview_saas_metrics_1792316645998.jpg',
+    heroImage: '/images/previews/preview_saas_metrics_1792316645998.jpg',
   },
   'education-platform': {
     brandName: 'Praxis Systems Academy',
@@ -140,7 +140,7 @@ const BRAND_PROFILES: Record<string, BrandProfile> = {
     paletteId: 'scholar-navy',
     directionId: 'balanced-academic',
     pairingId: 'outfit-jakarta',
-    heroImage: '/src/assets/images/preview_editorial_arch_1792316647413.jpg',
+    heroImage: '/images/previews/preview_editorial_arch_1792316647413.jpg',
   },
   'online-course': {
     brandName: 'Motion Physics Mastery',
@@ -150,7 +150,7 @@ const BRAND_PROFILES: Record<string, BrandProfile> = {
     paletteId: 'amber-focus',
     directionId: 'warm-approachable',
     pairingId: 'outfit-jakarta',
-    heroImage: '/src/assets/images/preview_editorial_arch_1792316647413.jpg',
+    heroImage: '/images/previews/preview_editorial_arch_1792316647413.jpg',
   },
   university: {
     brandName: 'Oxford Institute of Design',
@@ -160,7 +160,7 @@ const BRAND_PROFILES: Record<string, BrandProfile> = {
     paletteId: 'oxford-crimson',
     directionId: 'clean-corporate',
     pairingId: 'fraunces-dmsans',
-    heroImage: '/src/assets/images/preview_editorial_arch_1792316647413.jpg',
+    heroImage: '/images/previews/preview_editorial_arch_1792316647413.jpg',
   },
   'academic-research': {
     brandName: 'BioQuantum Laboratory',
@@ -170,7 +170,7 @@ const BRAND_PROFILES: Record<string, BrandProfile> = {
     paletteId: 'deep-emerald',
     directionId: 'academic-thoughtful',
     pairingId: 'fraunces-dmsans',
-    heroImage: '/src/assets/images/preview_editorial_arch_1792316647413.jpg',
+    heroImage: '/images/previews/preview_editorial_arch_1792316647413.jpg',
   },
   'personal-portfolio': {
     brandName: 'Elena Rostova',
@@ -180,7 +180,7 @@ const BRAND_PROFILES: Record<string, BrandProfile> = {
     paletteId: 'editorial-sand',
     directionId: 'minimal-editorial',
     pairingId: 'fraunces-dmsans',
-    heroImage: '/src/assets/images/hero_founder_studio_1792316645323.jpg',
+    heroImage: '/images/previews/hero_founder_studio_1792316645323.jpg',
   },
   'developer-portfolio': {
     brandName: 'Marcus Chen',
@@ -190,7 +190,7 @@ const BRAND_PROFILES: Record<string, BrandProfile> = {
     paletteId: 'terminal-dark',
     directionId: 'clean-tech',
     pairingId: 'michroma-premium',
-    heroImage: '/src/assets/images/preview_saas_metrics_1792316645998.jpg',
+    heroImage: '/images/previews/preview_saas_metrics_1792316645998.jpg',
   },
   'creative-portfolio': {
     brandName: 'Studio Vektor',
@@ -200,7 +200,7 @@ const BRAND_PROFILES: Record<string, BrandProfile> = {
     paletteId: 'monochrome-luxury',
     directionId: 'artistic-portfolio',
     pairingId: 'fraunces-dmsans',
-    heroImage: '/src/assets/images/preview_editorial_arch_1792316647413.jpg',
+    heroImage: '/images/previews/preview_editorial_arch_1792316647413.jpg',
   },
   'corporate-business': {
     brandName: 'Vanguard Advisory Group',
@@ -210,7 +210,7 @@ const BRAND_PROFILES: Record<string, BrandProfile> = {
     paletteId: 'corporate-navy',
     directionId: 'clean-corporate',
     pairingId: 'outfit-jakarta',
-    heroImage: '/src/assets/images/hero_founder_studio_1792316645323.jpg',
+    heroImage: '/images/previews/hero_founder_studio_1792316645323.jpg',
   },
   'digital-agency': {
     brandName: 'Kinetic Studio',
@@ -220,7 +220,7 @@ const BRAND_PROFILES: Record<string, BrandProfile> = {
     paletteId: 'tangerine-energy',
     directionId: 'bold-commercial',
     pairingId: 'outfit-jakarta',
-    heroImage: '/src/assets/images/hero_founder_studio_1792316645323.jpg',
+    heroImage: '/images/previews/hero_founder_studio_1792316645323.jpg',
   },
   'startup-landing': {
     brandName: 'Hyperscale Engine',
@@ -230,7 +230,7 @@ const BRAND_PROFILES: Record<string, BrandProfile> = {
     paletteId: 'indigo-flow',
     directionId: 'modern-product',
     pairingId: 'outfit-jakarta',
-    heroImage: '/src/assets/images/preview_saas_metrics_1792316645998.jpg',
+    heroImage: '/images/previews/preview_saas_metrics_1792316645998.jpg',
   },
   'blog-editorial': {
     brandName: 'The Monograph',
@@ -240,7 +240,7 @@ const BRAND_PROFILES: Record<string, BrandProfile> = {
     paletteId: 'editorial-sand',
     directionId: 'minimal-editorial',
     pairingId: 'fraunces-dmsans',
-    heroImage: '/src/assets/images/preview_editorial_arch_1792316647413.jpg',
+    heroImage: '/images/previews/preview_editorial_arch_1792316647413.jpg',
   },
   'news-media': {
     brandName: 'The Daily Wireframe',
@@ -250,7 +250,7 @@ const BRAND_PROFILES: Record<string, BrandProfile> = {
     paletteId: 'corporate-navy',
     directionId: 'clean-corporate',
     pairingId: 'fraunces-dmsans',
-    heroImage: '/src/assets/images/preview_editorial_arch_1792316647413.jpg',
+    heroImage: '/images/previews/preview_editorial_arch_1792316647413.jpg',
   },
   restaurant: {
     brandName: 'Savor & Embers Hearth',
@@ -260,7 +260,7 @@ const BRAND_PROFILES: Record<string, BrandProfile> = {
     paletteId: 'warm-terracotta',
     directionId: 'warm-approachable',
     pairingId: 'fraunces-dmsans',
-    heroImage: '/src/assets/images/preview_ecommerce_ceramics_1792316645917.jpg',
+    heroImage: '/images/previews/preview_ecommerce_ceramics_1792316645917.jpg',
   },
   'travel-booking': {
     brandName: 'Villa Solarium',
@@ -270,7 +270,7 @@ const BRAND_PROFILES: Record<string, BrandProfile> = {
     paletteId: 'forest-clay',
     directionId: 'nature-inspired',
     pairingId: 'playfair-dmsans',
-    heroImage: '/src/assets/images/preview_editorial_arch_1792316647413.jpg',
+    heroImage: '/images/previews/preview_editorial_arch_1792316647413.jpg',
   },
   healthcare: {
     brandName: 'Solace Integrative Health',
@@ -280,7 +280,7 @@ const BRAND_PROFILES: Record<string, BrandProfile> = {
     paletteId: 'sage-mint',
     directionId: 'warm-approachable',
     pairingId: 'outfit-jakarta',
-    heroImage: '/src/assets/images/hero_founder_studio_1792316645323.jpg',
+    heroImage: '/images/previews/hero_founder_studio_1792316645323.jpg',
   },
   fintech: {
     brandName: 'Moneta API Pay',
@@ -290,7 +290,7 @@ const BRAND_PROFILES: Record<string, BrandProfile> = {
     paletteId: 'corporate-navy',
     directionId: 'clean-corporate',
     pairingId: 'outfit-jakarta',
-    heroImage: '/src/assets/images/preview_saas_metrics_1792316645998.jpg',
+    heroImage: '/images/previews/preview_saas_metrics_1792316645998.jpg',
   },
   'real-estate': {
     brandName: 'Aura Luxury Properties',
@@ -300,7 +300,7 @@ const BRAND_PROFILES: Record<string, BrandProfile> = {
     paletteId: 'champagne-noir',
     directionId: 'premium-luxury',
     pairingId: 'playfair-dmsans',
-    heroImage: '/src/assets/images/preview_editorial_arch_1792316647413.jpg',
+    heroImage: '/images/previews/preview_editorial_arch_1792316647413.jpg',
   },
   marketplace: {
     brandName: 'Artisan Guild',
@@ -310,7 +310,7 @@ const BRAND_PROFILES: Record<string, BrandProfile> = {
     paletteId: 'warm-terracotta',
     directionId: 'modern-product',
     pairingId: 'fraunces-dmsans',
-    heroImage: '/src/assets/images/preview_ecommerce_ceramics_1792316645917.jpg',
+    heroImage: '/images/previews/preview_ecommerce_ceramics_1792316645917.jpg',
   },
   community: {
     brandName: 'Founders Guild',
@@ -320,7 +320,7 @@ const BRAND_PROFILES: Record<string, BrandProfile> = {
     paletteId: 'tangerine-energy',
     directionId: 'warm-approachable',
     pairingId: 'outfit-jakarta',
-    heroImage: '/src/assets/images/hero_founder_studio_1792316645323.jpg',
+    heroImage: '/images/previews/hero_founder_studio_1792316645323.jpg',
   },
   nonprofit: {
     brandName: 'CleanOceans Alliance',
@@ -330,7 +330,7 @@ const BRAND_PROFILES: Record<string, BrandProfile> = {
     paletteId: 'forest-clay',
     directionId: 'nature-inspired',
     pairingId: 'outfit-jakarta',
-    heroImage: '/src/assets/images/hero_founder_studio_1792316645323.jpg',
+    heroImage: '/images/previews/hero_founder_studio_1792316645323.jpg',
   },
   'event-website': {
     brandName: 'FRAME Design Summit 2027',
@@ -340,7 +340,7 @@ const BRAND_PROFILES: Record<string, BrandProfile> = {
     paletteId: 'electric-teal',
     directionId: 'bold-commercial',
     pairingId: 'outfit-jakarta',
-    heroImage: '/src/assets/images/preview_saas_metrics_1792316645998.jpg',
+    heroImage: '/images/previews/preview_saas_metrics_1792316645998.jpg',
   },
   custom: {
     brandName: 'Nexus Modular Systems',
@@ -350,7 +350,7 @@ const BRAND_PROFILES: Record<string, BrandProfile> = {
     paletteId: 'indigo-flow',
     directionId: 'modern-product',
     pairingId: 'outfit-jakarta',
-    heroImage: '/src/assets/images/hero_founder_studio_1792316645323.jpg',
+    heroImage: '/images/previews/hero_founder_studio_1792316645323.jpg',
   },
 };
 
@@ -358,22 +358,7 @@ const BRAND_PROFILES: Record<string, BrandProfile> = {
  * Builds a complete, production-ready DesignProject tailored for any given website type.
  */
 export function getCategoryIdForWebsiteType(id: string, categoryName: string): CategoryId {
-  const cat = (categoryName || '').toLowerCase();
-  if (['ecommerce', 'fashion', 'electronics', 'beauty', 'luxury', 'membership', 'marketplace'].includes(id)) return 'commerce';
-  if (['saas-product', 'ai-tool', 'admin-dashboard', 'startup-landing', 'job-board', 'community', 'custom'].includes(id)) return 'saas';
-  if (['education-platform', 'online-course', 'university', 'academic-research'].includes(id)) return 'education';
-  if (['personal-portfolio', 'developer-portfolio', 'creative-portfolio', 'digital-agency', 'corporate-business'].includes(id)) return 'portfolio';
-  if (['restaurant', 'travel-booking', 'healthcare', 'event-website'].includes(id)) return 'hospitality';
-  if (['fintech'].includes(id) || cat.includes('finance') || cat.includes('legal')) return 'finance';
-  if (['real-estate'].includes(id) || cat.includes('property') || cat.includes('space') || cat.includes('architecture')) return 'architecture';
-  if (['blog-editorial', 'news-media', 'documentation', 'nonprofit'].includes(id) || cat.includes('publishing') || cat.includes('media') || cat.includes('mission')) return 'publishing';
-  
-  if (cat.includes('commerce') || cat.includes('retail')) return 'commerce';
-  if (cat.includes('software') || cat.includes('technology') || cat.includes('tech')) return 'saas';
-  if (cat.includes('education')) return 'education';
-  if (cat.includes('portfolio') || cat.includes('creative') || cat.includes('agency')) return 'portfolio';
-  if (cat.includes('local') || cat.includes('service') || cat.includes('hospitality')) return 'hospitality';
-  return 'commerce';
+  return resolveCategoryId(id, categoryName);
 }
 
 function buildShowcaseProject(typeDef: WebsiteTypeDefinition): DesignProject {
@@ -389,7 +374,7 @@ function buildShowcaseProject(typeDef: WebsiteTypeDefinition): DesignProject {
     paletteId: typeDef.recommendedPaletteId,
     directionId: typeDef.recommendedDirection,
     pairingId: 'outfit-jakarta',
-    heroImage: '/src/assets/images/hero_founder_studio_1792316645323.jpg',
+    heroImage: '/images/previews/hero_founder_studio_1792316645323.jpg',
   };
 
   const selectedPalette =

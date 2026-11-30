@@ -1,4 +1,4 @@
-import React from 'react';
+﻿import React from 'react';
 import { ArrowRight, Sparkles, CheckCircle2 } from 'lucide-react';
 
 export interface HeroProps {
@@ -19,7 +19,7 @@ export const Hero: React.FC<HeroProps> = ({
   subtitle = 'Discover rare stoneware ceramics, bespoke studio glassware, and natural pigment glazes shaped by master artisans.',
   primaryAction = 'Explore Collection',
   secondaryAction = 'Studio Monograph',
-  imageUrl = '/src/assets/images/preview_ecommerce_ceramics_1792316645917.jpg',
+  imageUrl = '/images/previews/preview_ecommerce_ceramics_1792316645917.jpg',
   imageAlt = 'Bespoke ceramics on architectural pedestal'
 }) => {
   return (

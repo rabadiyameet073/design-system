@@ -148,6 +148,9 @@ export function applyTokens(tokens: DesignTokens, mode: 'light' | 'dark' = 'ligh
   for (const [key, val] of Object.entries(vars)) {
     root.style.setProperty(key, val);
   }
+  root.style.backgroundColor = vars['--color-bg-default'] || 'var(--color-bg-default)';
+  root.style.color = vars['--color-fg-default'] || 'var(--color-fg-default)';
+  root.style.colorScheme = mode;
 
   // Set standard base background and text color directly on body
   if (document.body) {

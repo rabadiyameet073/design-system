@@ -1,4 +1,4 @@
-import { CategoryId } from '../../tokens/types';
+﻿import { CategoryId } from '../../tokens/types';
 import { ResolvedGenreContent } from '../genres/genreContent';
 
 export interface ScriptMeta {
@@ -632,7 +632,7 @@ export function localizeGenreContent(
       badge: tItem.badge || baseItem?.badge,
       specs: tItem.specs || baseItem?.specs,
       price: tItem.price || baseItem?.price,
-      image: baseItem?.image || '/src/assets/images/preview_ecommerce_ceramics_1792316645917.jpg'
+      image: baseItem?.image || '/images/previews/preview_ecommerce_ceramics_1792316645917.jpg'
     };
   });
 

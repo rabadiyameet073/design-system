@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+﻿import React, { useState } from 'react';
 import { TemplateProps } from './index';
 import {
   ComponentsShowcase,
@@ -51,7 +51,7 @@ const BUILT_WORKS: BuiltWork[] = [
     typology: 'Private Sanctuary',
     area: '4,200 sq.ft',
     materials: ['Board-Formed Concrete', 'Charred Cedar', 'Rift-Sawn Oak'],
-    image: '/src/assets/images/preview_editorial_arch_1792316647413.jpg',
+    image: '/images/previews/preview_editorial_arch_1792316647413.jpg',
     desc: 'Cantilevered monolithic ocean bluff sanctuary framing infinite Pacific horizons with frameless floor-to-ceiling glass and geothermal thermal mass.',
     award: 'AIA National Honor Award 2026'
   },
@@ -63,7 +63,7 @@ const BUILT_WORKS: BuiltWork[] = [
     typology: 'Acoustic Laboratory',
     area: '2,600 sq.ft',
     materials: ['Hinoki Cypress', 'Hand-Split Slate', 'Woven Tatami'],
-    image: '/src/assets/images/preview_ecommerce_ceramics_1792316645917.jpg',
+    image: '/images/previews/preview_ecommerce_ceramics_1792316645917.jpg',
     desc: 'A secluded timber pavilion designed around natural reverberation acoustics and moss meditation courtyards.',
     award: 'Japan Design Space Gold'
   },
@@ -75,7 +75,7 @@ const BUILT_WORKS: BuiltWork[] = [
     typology: 'Thermal Sanctuary',
     area: '3,800 sq.ft',
     materials: ['Valser Quartzite', 'Triple-Glazed Glass', 'Cast Bronze'],
-    image: '/src/assets/images/hero_founder_studio_1792316645323.jpg',
+    image: '/images/previews/hero_founder_studio_1792316645323.jpg',
     desc: 'Subterranean alpine retreat carved into mountain bedrock, harnessing passive geothermal springs and sub-zero solar capture.',
     award: 'European Architecture Laureate'
   },
@@ -87,7 +87,7 @@ const BUILT_WORKS: BuiltWork[] = [
     typology: 'Cultural Institution',
     area: '7,400 sq.ft',
     materials: ['Recycled Ship Timber', 'Weathered Zinc', 'Tidal Basalt'],
-    image: '/src/assets/images/preview_saas_metrics_1792316645998.jpg',
+    image: '/images/previews/preview_saas_metrics_1792316645998.jpg',
     desc: 'Public exhibition pavilion floating above historic maritime dry docks, powered 100% by offshore wind and seawater cooling.',
     award: 'Mies Crown Hall Americas Finalist'
   }
@@ -258,40 +258,40 @@ export const ArchitectureTemplate: React.FC<TemplateProps> = ({
 
       {/* 2. Refined Architectural Header */}
       <header className="sticky top-0 z-40 w-full backdrop-blur-md bg-[var(--color-bg-default)]/95 border-b border-[var(--color-border-default)] transition-colors">
-        <div className="max-w-7xl mx-auto px-6 sm:px-8 h-18 flex items-center justify-between gap-6">
-          <div className="flex items-center gap-3">
-            <div className="w-8 h-8 rounded-lg bg-[var(--color-action-primary)] text-[var(--color-action-primary-fg)] flex items-center justify-center font-serif font-black text-sm shadow-sm">
+        <div className="max-w-7xl mx-auto px-4 sm:px-8 min-h-18 py-2.5 flex items-center justify-between gap-4 lg:gap-6">
+          <div className="flex items-center gap-3 min-w-0">
+            <div className="w-8 h-8 rounded-lg bg-[var(--color-action-primary)] text-[var(--color-action-primary-fg)] flex items-center justify-center font-serif font-black text-sm shadow-sm shrink-0">
               <Building className="w-4 h-4" />
             </div>
-            <div className="text-left">
+            <div className="text-left min-w-0">
               <span
-                className="text-base sm:text-lg font-black tracking-tight text-[var(--color-fg-default)] block leading-none"
+                className="text-base sm:text-lg font-black tracking-tight text-[var(--color-fg-default)] block leading-tight truncate whitespace-nowrap max-w-[200px] sm:max-w-[260px]"
                 style={{ fontFamily: 'var(--font-heading)' }}
               >
                 {brandName}
               </span>
-              <span className="text-[10px] font-mono tracking-widest text-[var(--color-fg-muted)] uppercase">
-                Spatial Architecture & Research
+              <span className="text-[10px] font-mono tracking-widest text-[var(--color-fg-muted)] uppercase block truncate whitespace-nowrap max-w-[200px] sm:max-w-[260px] mt-0.5">
+                {content?.label || 'Spatial Architecture & Research'}
               </span>
             </div>
           </div>
 
-          <nav className="hidden lg:flex items-center gap-7 text-xs font-semibold tracking-wide text-[var(--color-fg-muted)]">
-            <a href="#works" className="hover:text-[var(--color-fg-default)] transition-colors">Built Works</a>
-            <a href="#floorplans" className="hover:text-[var(--color-fg-default)] transition-colors">Floor Plans</a>
-            <a href="#materiality" className="hover:text-[var(--color-fg-default)] transition-colors">Material Studies</a>
-            <a href="#philosophy" className="hover:text-[var(--color-fg-default)] transition-colors">Philosophy</a>
-            <a href="#contact" className="hover:text-[var(--color-fg-default)] transition-colors">Commissions</a>
+          <nav className="hidden lg:flex items-center gap-4 xl:gap-6 text-xs font-semibold tracking-wide text-[var(--color-fg-muted)] shrink-0">
+            <a href="#works" className="hover:text-[var(--color-fg-default)] transition-colors whitespace-nowrap">Built Works</a>
+            <a href="#floorplans" className="hover:text-[var(--color-fg-default)] transition-colors whitespace-nowrap">Floor Plans</a>
+            <a href="#materiality" className="hover:text-[var(--color-fg-default)] transition-colors whitespace-nowrap">Materiality</a>
+            <a href="#philosophy" className="hover:text-[var(--color-fg-default)] transition-colors whitespace-nowrap">Philosophy</a>
+            <a href="#contact" className="hover:text-[var(--color-fg-default)] transition-colors whitespace-nowrap">Commissions</a>
           </nav>
 
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-3 shrink-0">
             <a
               href="#contact"
-              className="px-5 py-2.5 text-xs font-bold tracking-wide transition-all shadow-[var(--shadow-sm)] hover:opacity-90 cursor-pointer flex items-center gap-2"
+              className="px-4 sm:px-5 py-2.5 text-xs font-bold tracking-wide transition-all shadow-[var(--shadow-sm)] hover:opacity-90 cursor-pointer flex items-center gap-2 whitespace-nowrap shrink-0"
               style={getPrimaryBtnStyle()}
             >
               <span>Commission Studio</span>
-              <ArrowRight className="w-3.5 h-3.5" />
+              <ArrowRight className="w-3.5 h-3.5 shrink-0" />
             </a>
           </div>
         </div>

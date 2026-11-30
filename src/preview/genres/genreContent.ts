@@ -1,4 +1,4 @@
-/**
+﻿/**
  * Genre content resolver (Doc 02 §4).
  *
  * The category copy files describe the *category* voice. A genre, however, must
@@ -106,10 +106,10 @@ const CATEGORY_COPY: Record<CategoryId, CategoryCopy> = {
 };
 
 const IMAGES = [
-  '/src/assets/images/preview_ecommerce_ceramics_1792316645917.jpg',
-  '/src/assets/images/preview_editorial_arch_1792316647413.jpg',
-  '/src/assets/images/preview_saas_metrics_1792316645998.jpg',
-  '/src/assets/images/hero_founder_studio_1792316645323.jpg'
+  '/images/previews/preview_ecommerce_ceramics_1792316645917.jpg',
+  '/images/previews/preview_editorial_arch_1792316647413.jpg',
+  '/images/previews/preview_saas_metrics_1792316645998.jpg',
+  '/images/previews/hero_founder_studio_1792316645323.jpg'
 ];
 
 interface ItemSeed {

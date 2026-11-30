@@ -207,38 +207,38 @@ export const FinanceTemplate: React.FC<TemplateProps> = ({
 
       {/* 2. Institutional Header */}
       <header className="w-full border-b sticky top-0 z-40 backdrop-blur-md bg-[var(--color-bg-default)]/90 border-[var(--color-border-default)]">
-        <div className="max-w-7xl mx-auto px-6 h-18 flex items-center justify-between">
-          <div className="flex items-center gap-3">
-            <div className="w-9 h-9 rounded-xl bg-[var(--color-action-primary)] text-[var(--color-action-primary-fg)] flex items-center justify-center shadow-md">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 min-h-18 py-2.5 flex items-center justify-between gap-4">
+          <div className="flex items-center gap-3 min-w-0">
+            <div className="w-9 h-9 rounded-xl bg-[var(--color-action-primary)] text-[var(--color-action-primary-fg)] flex items-center justify-center shadow-md shrink-0">
               <Landmark className="w-5 h-5" />
             </div>
-            <div>
-              <span className="font-extrabold text-lg tracking-tight font-mono">{brandName}</span>
-              <span className="hidden sm:inline-block ml-2 text-[10px] font-mono uppercase tracking-widest text-[var(--color-fg-muted)] border-l pl-2 border-[var(--color-border-default)]">
-                Capital Reserve
+            <div className="flex items-center min-w-0">
+              <span className="font-extrabold text-base sm:text-lg tracking-tight font-mono truncate whitespace-nowrap max-w-[180px] sm:max-w-[240px]">{brandName}</span>
+              <span className="hidden xl:inline-block ml-2 text-[10px] font-mono uppercase tracking-widest text-[var(--color-fg-muted)] border-l pl-2 border-[var(--color-border-default)] whitespace-nowrap">
+                {content?.label || 'Capital Reserve'}
               </span>
             </div>
           </div>
 
-          <nav className="hidden md:flex items-center gap-8 text-sm font-medium text-[var(--color-fg-muted)]">
-            <a href="#yield" className="hover:text-[var(--color-fg-default)] transition-colors">Treasury Yield</a>
-            <a href="#cards" className="hover:text-[var(--color-fg-default)] transition-colors">Corporate Cards</a>
-            <a href="#vaults" className="hover:text-[var(--color-fg-default)] transition-colors">Global Vaults</a>
-            <a href="#security" className="hover:text-[var(--color-fg-default)] transition-colors">Security</a>
-            <a href="#faq" className="hover:text-[var(--color-fg-default)] transition-colors">FAQ</a>
+          <nav className="hidden lg:flex items-center gap-5 xl:gap-7 text-xs sm:text-sm font-medium text-[var(--color-fg-muted)] shrink-0">
+            <a href="#yield" className="hover:text-[var(--color-fg-default)] transition-colors whitespace-nowrap">Treasury Yield</a>
+            <a href="#cards" className="hover:text-[var(--color-fg-default)] transition-colors whitespace-nowrap">Corporate Cards</a>
+            <a href="#vaults" className="hover:text-[var(--color-fg-default)] transition-colors whitespace-nowrap">Global Vaults</a>
+            <a href="#security" className="hover:text-[var(--color-fg-default)] transition-colors whitespace-nowrap">Security</a>
+            <a href="#faq" className="hover:text-[var(--color-fg-default)] transition-colors whitespace-nowrap">FAQ</a>
           </nav>
 
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-2 sm:gap-3 shrink-0">
             <button
               type="button"
-              className="text-xs font-semibold px-3 py-2 text-[var(--color-fg-muted)] hover:text-[var(--color-fg-default)] transition-colors"
+              className="hidden sm:inline-flex text-xs font-semibold px-3 py-2 text-[var(--color-fg-muted)] hover:text-[var(--color-fg-default)] transition-colors whitespace-nowrap"
             >
               Client Login
             </button>
             <button
               type="button"
               style={getPrimaryBtnStyle()}
-              className="px-4 py-2 text-xs font-bold shadow-sm hover:opacity-95"
+              className="px-4 py-2 text-xs font-bold shadow-sm hover:opacity-95 whitespace-nowrap shrink-0"
             >
               Open Prime Account
             </button>

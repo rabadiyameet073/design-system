@@ -1,4 +1,4 @@
-import React from 'react';
+﻿import React from 'react';
 import { ShoppingBag, Star } from 'lucide-react';
 
 export interface ProductGridProps {
@@ -16,19 +16,19 @@ export const ProductGrid: React.FC<ProductGridProps> = ({
     {
       title: 'Terracotta Amphora Vase',
       price: '$185',
-      image: '/src/assets/images/preview_ecommerce_ceramics_1792316645917.jpg',
+      image: '/images/previews/preview_ecommerce_ceramics_1792316645917.jpg',
       tag: 'New Edition'
     },
     {
       title: 'Monolith Stoneware Basin',
       price: '$240',
-      image: '/src/assets/images/preview_editorial_arch_1792316647413.jpg',
+      image: '/images/previews/preview_editorial_arch_1792316647413.jpg',
       tag: 'Limited 20'
     },
     {
       title: 'Nordic Clay Pourer',
       price: '$95',
-      image: '/src/assets/images/hero_founder_studio_1792316645323.jpg',
+      image: '/images/previews/hero_founder_studio_1792316645323.jpg',
       tag: 'Restocked'
     }
   ]

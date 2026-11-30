@@ -1,4 +1,4 @@
-import React from 'react';
+﻿import React from 'react';
 
 export interface GalleryProps {
   id?: string;
@@ -10,9 +10,9 @@ export const Gallery: React.FC<GalleryProps> = ({
   id = 'gallery',
   title = 'Visual Atelier & Spatial Showcase',
   images = [
-    { src: '/src/assets/images/preview_ecommerce_ceramics_1792316645917.jpg', caption: 'Atmospheric glaze firing' },
-    { src: '/src/assets/images/preview_editorial_arch_1792316647413.jpg', caption: 'Pedestal installation' },
-    { src: '/src/assets/images/hero_founder_studio_1792316645323.jpg', caption: 'Studio workbench' }
+    { src: '/images/previews/preview_ecommerce_ceramics_1792316645917.jpg', caption: 'Atmospheric glaze firing' },
+    { src: '/images/previews/preview_editorial_arch_1792316647413.jpg', caption: 'Pedestal installation' },
+    { src: '/images/previews/hero_founder_studio_1792316645323.jpg', caption: 'Studio workbench' }
   ]
 }) => {
   return (

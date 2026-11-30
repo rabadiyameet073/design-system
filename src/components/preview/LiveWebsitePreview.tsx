@@ -10,6 +10,7 @@ import {
   ExternalLink
 } from 'lucide-react';
 import { DesignProject } from '../../types/designSystem';
+import { StudioLoader } from '../common/StudioLoader';
 
 interface LiveWebsitePreviewProps {
   project: DesignProject;
@@ -27,6 +28,7 @@ export const LiveWebsitePreview: React.FC<LiveWebsitePreviewProps> = ({
     project.accessibility.defaultTheme === 'dark' ? 'dark' : 'light'
   );
   const [isFullscreen, setIsFullscreen] = useState(false);
+  const [isFrameReady, setIsFrameReady] = useState(false);
   const iframeRef = useRef<HTMLIFrameElement>(null);
   const isIframeReady = useRef(false);
 
@@ -59,6 +61,7 @@ export const LiveWebsitePreview: React.FC<LiveWebsitePreviewProps> = ({
       if (e.origin !== window.location.origin) return;
       if (e.data?.type === 'READY') {
         isIframeReady.current = true;
+        setIsFrameReady(true);
         initPreview();
       }
     };
@@ -87,6 +90,13 @@ export const LiveWebsitePreview: React.FC<LiveWebsitePreviewProps> = ({
     }
   }, [project, themeMode, sendToPreview]);
 
+  const handleSetThemeMode = (nextMode: 'light' | 'dark') => {
+    setThemeMode(nextMode);
+    if (isIframeReady.current) {
+      sendToPreview({ type: 'MODE', mode: nextMode });
+    }
+  };
+
   const getViewportWidth = () => {
     switch (viewport) {
       case 'mobile':
@@ -107,14 +117,13 @@ export const LiveWebsitePreview: React.FC<LiveWebsitePreviewProps> = ({
     >
       {/* Top Preview Controls Toolbar */}
       {!isEmbedded && (
-        <div className="px-4 py-2.5 bg-neutral-950 border-b border-neutral-800 flex items-center justify-between gap-4 text-xs shrink-0">
-          <div className="flex items-center gap-2">
-            <span className="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse" />
-            <span className="font-semibold text-neutral-300">
-              {project.websiteType?.name || project.name}
+        <div className="px-4 py-2.5 bg-neutral-950 border-b border-neutral-800 flex items-center justify-between gap-3 text-xs shrink-0 min-w-0">
+          <div className="flex items-center gap-2 min-w-0 flex-1">
+            <span className="font-semibold text-neutral-200 truncate">
+              {project.business?.name || project.name || project.websiteType?.name}
             </span>
-            <span className="text-neutral-600 font-mono text-[10px] hidden sm:inline">
-              ({project.tokens?.meta?.genreId || 'ceramics-atelier'})
+            <span className="text-neutral-400 font-mono text-[10px] hidden sm:inline truncate shrink-0">
+              · {project.websiteType?.name || project.tokens?.meta?.genreId || 'ceramics-atelier'}
             </span>
           </div>
 
@@ -159,20 +168,43 @@ export const LiveWebsitePreview: React.FC<LiveWebsitePreviewProps> = ({
           </div>
 
           {/* Theme & Fullscreen controls */}
-          <div className="flex items-center gap-2">
-            <button
-              type="button"
-              onClick={() => setThemeMode(prev => (prev === 'light' ? 'dark' : 'light'))}
-              aria-label={`Switch to ${themeMode === 'light' ? 'Dark' : 'Light'} theme`}
-              className="p-1.5 rounded-lg border border-neutral-800 bg-neutral-900 text-neutral-300 hover:text-white transition-colors cursor-pointer min-w-[28px] min-h-[28px] flex items-center justify-center"
-              title={`Switch to ${themeMode === 'light' ? 'Dark' : 'Light'} theme`}
+          <div className="flex items-center gap-2 shrink-0">
+            <div
+              className="flex items-center gap-1 bg-neutral-900 p-1 rounded-lg border border-neutral-800"
+              role="group"
+              aria-label="Preview color mode"
             >
-              {themeMode === 'light' ? (
-                <Moon className="w-3.5 h-3.5 text-indigo-400" aria-hidden="true" />
-              ) : (
-                <Sun className="w-3.5 h-3.5 text-amber-400" aria-hidden="true" />
-              )}
-            </button>
+              <button
+                type="button"
+                onClick={() => handleSetThemeMode('light')}
+                aria-label="Light mode preview"
+                aria-pressed={themeMode === 'light'}
+                className={`px-2 py-1 rounded transition-colors cursor-pointer min-h-[28px] flex items-center justify-center gap-1 text-[11px] font-medium ${
+                  themeMode === 'light'
+                    ? 'bg-neutral-100 text-neutral-950 font-semibold shadow-xs'
+                    : 'text-neutral-300 hover:text-white'
+                }`}
+                title="Light mode preview"
+              >
+                <Sun className={`w-3.5 h-3.5 ${themeMode === 'light' ? 'text-amber-600' : 'text-amber-400'}`} aria-hidden="true" />
+                <span className="hidden md:inline">Light</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => handleSetThemeMode('dark')}
+                aria-label="Dark mode preview"
+                aria-pressed={themeMode === 'dark'}
+                className={`px-2 py-1 rounded transition-colors cursor-pointer min-h-[28px] flex items-center justify-center gap-1 text-[11px] font-medium ${
+                  themeMode === 'dark'
+                    ? 'bg-indigo-600 text-white font-semibold shadow-xs'
+                    : 'text-neutral-300 hover:text-white'
+                }`}
+                title="Dark mode preview"
+              >
+                <Moon className={`w-3.5 h-3.5 ${themeMode === 'dark' ? 'text-white' : 'text-indigo-400'}`} aria-hidden="true" />
+                <span className="hidden md:inline">Dark</span>
+              </button>
+            </div>
 
             <button
               type="button"
@@ -190,8 +222,18 @@ export const LiveWebsitePreview: React.FC<LiveWebsitePreviewProps> = ({
       {/* Frame Container */}
       <div className="flex-1 min-h-0 bg-neutral-950/80 flex items-center justify-center p-2 relative overflow-hidden">
         <div
-          className={`h-full transition-all duration-300 relative rounded-xl overflow-hidden shadow-2xl border border-neutral-800 bg-white ${getViewportWidth()}`}
+          className={`h-full transition-all duration-300 relative rounded-xl overflow-hidden shadow-2xl border border-neutral-800 ${
+            themeMode === 'dark' ? 'bg-neutral-950' : 'bg-white'
+          } ${getViewportWidth()}`}
         >
+          {!isFrameReady && (
+            <div className="studio-preserve-light absolute inset-0 z-10 flex flex-col items-center justify-center gap-3 bg-neutral-950/90 text-neutral-200 backdrop-blur-xs pointer-events-none">
+              <StudioLoader size="md" label="Loading live preview" />
+              <span className="text-[11px] font-mono tracking-wider uppercase text-neutral-400">
+                Rendering live preview...
+              </span>
+            </div>
+          )}
           <iframe
             ref={iframeRef}
             src="/preview-frame"
@@ -200,6 +242,7 @@ export const LiveWebsitePreview: React.FC<LiveWebsitePreviewProps> = ({
             className="w-full h-full border-0"
             onLoad={() => {
               isIframeReady.current = true;
+              setIsFrameReady(true);
               initPreview();
             }}
           />

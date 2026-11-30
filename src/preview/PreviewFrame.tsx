@@ -16,19 +16,46 @@ export const PreviewFrame: React.FC = () => {
   const [projectMeta, setProjectMeta] = useState<any>({});
   const [isReady, setIsReady] = useState(false);
 
+  const tokensRef = useRef<DesignTokens>(DEFAULT_DESIGN_TOKENS);
+  const modeRef = useRef<'light' | 'dark'>('light');
+  const tokensRafRef = useRef<number | null>(null);
+
   // Apply initial tokens on load
   useEffect(() => {
-    applyTokens(tokens, mode);
+    applyTokens(tokensRef.current, modeRef.current);
     setIsReady(true);
 
     // Notify parent studio window that iframe is ready
     if (window.parent && window.parent !== window) {
       window.parent.postMessage({ type: 'READY' }, window.location.origin);
     }
+
+    return () => {
+      if (tokensRafRef.current !== null) {
+        cancelAnimationFrame(tokensRafRef.current);
+      }
+    };
   }, []);
 
   // Handle incoming postMessages from studio
   useEffect(() => {
+    const postAuditResult = (targetTokens: DesignTokens, targetMode: 'light' | 'dark') => {
+      const semantic =
+        targetTokens.color?.semantic?.[targetMode] || targetTokens.color?.semantic?.light;
+      if (semantic && window.parent && window.parent !== window) {
+        const audit = auditSemanticContrast(semantic);
+        window.parent.postMessage(
+          {
+            type: 'A11Y_RESULT',
+            pass: audit.passCount,
+            fail: audit.failCount,
+            issues: audit.issues
+          },
+          window.location.origin
+        );
+      }
+    };
+
     const handleMessage = (event: MessageEvent) => {
       // Validate origin: accept same-origin
       if (event.origin !== window.location.origin) {
@@ -42,30 +69,20 @@ export const PreviewFrame: React.FC = () => {
         case 'INIT': {
           if (data.genreId) setGenreId(data.genreId);
           if (data.project) setProjectMeta(data.project);
-          const activeMode = data.mode || mode;
-          if (data.mode) setMode(activeMode);
+          const activeMode: 'light' | 'dark' =
+            data.mode === 'dark' ? 'dark' : data.mode === 'light' ? 'light' : modeRef.current;
+          if (data.mode === 'dark' || data.mode === 'light') {
+            modeRef.current = activeMode;
+            setMode(activeMode);
+          }
           if (data.tokens) {
+            tokensRef.current = data.tokens;
             setTokens(data.tokens);
             if (data.tokens.meta?.activeScript) {
               setActiveScriptOverride(null);
             }
             applyTokens(data.tokens, activeMode);
-
-            const semantic = data.tokens.color?.semantic?.[activeMode] || data.tokens.color?.semantic?.light;
-            if (semantic) {
-              const audit = auditSemanticContrast(semantic);
-              if (window.parent && window.parent !== window) {
-                window.parent.postMessage(
-                  {
-                    type: 'A11Y_RESULT',
-                    pass: audit.passCount,
-                    fail: audit.failCount,
-                    issues: audit.issues
-                  },
-                  window.location.origin
-                );
-              }
-            }
+            postAuditResult(data.tokens, activeMode);
           }
           break;
         }
@@ -74,7 +91,14 @@ export const PreviewFrame: React.FC = () => {
           if (data.project) {
             setProjectMeta(data.project);
           }
+          const incomingMode: 'light' | 'dark' =
+            data.mode === 'dark' ? 'dark' : data.mode === 'light' ? 'light' : modeRef.current;
+          if (data.mode === 'dark' || data.mode === 'light') {
+            modeRef.current = incomingMode;
+            setMode(incomingMode);
+          }
           if (data.tokens) {
+            tokensRef.current = data.tokens;
             setTokens(data.tokens);
             if (data.tokens.meta?.activeScript) {
               setActiveScriptOverride(null);
@@ -83,50 +107,28 @@ export const PreviewFrame: React.FC = () => {
             if (nextGenre) {
               setGenreId(nextGenre);
             }
-            const activeMode = data.mode || mode;
-            // Throttle with rAF
-            requestAnimationFrame(() => {
-              applyTokens(data.tokens, activeMode);
-            });
-
-            // Run audit and send back to studio
-            const semantic = data.tokens.color?.semantic?.[activeMode] || data.tokens.color?.semantic?.light;
-            if (semantic) {
-              const audit = auditSemanticContrast(semantic);
-              if (window.parent && window.parent !== window) {
-                window.parent.postMessage(
-                  {
-                    type: 'A11Y_RESULT',
-                    pass: audit.passCount,
-                    fail: audit.failCount,
-                    issues: audit.issues
-                  },
-                  window.location.origin
-                );
-              }
+            if (tokensRafRef.current !== null) {
+              cancelAnimationFrame(tokensRafRef.current);
             }
+            tokensRafRef.current = requestAnimationFrame(() => {
+              applyTokens(data.tokens, modeRef.current);
+              tokensRafRef.current = null;
+            });
+            postAuditResult(data.tokens, incomingMode);
           }
           break;
         }
 
         case 'MODE': {
-          const nextMode = data.mode === 'dark' ? 'dark' : 'light';
+          const nextMode: 'light' | 'dark' = data.mode === 'dark' ? 'dark' : 'light';
+          modeRef.current = nextMode;
           setMode(nextMode);
-          applyTokens(tokens, nextMode);
-
-          // Update audit for new mode
-          const audit = auditSemanticContrast(tokens.color.semantic[nextMode]);
-          if (window.parent && window.parent !== window) {
-            window.parent.postMessage(
-              {
-                type: 'A11Y_RESULT',
-                pass: audit.passCount,
-                fail: audit.failCount,
-                issues: audit.issues
-              },
-              window.location.origin
-            );
+          if (tokensRafRef.current !== null) {
+            cancelAnimationFrame(tokensRafRef.current);
+            tokensRafRef.current = null;
           }
+          applyTokens(tokensRef.current, nextMode);
+          postAuditResult(tokensRef.current, nextMode);
           break;
         }
 
@@ -174,7 +176,7 @@ export const PreviewFrame: React.FC = () => {
 
     window.addEventListener('message', handleMessage);
     return () => window.removeEventListener('message', handleMessage);
-  }, [tokens, mode]);
+  }, []);
 
   // 1. Determine active genre ID candidate from most explicit current inputs
   const genreCandidate = (
@@ -212,12 +214,13 @@ export const PreviewFrame: React.FC = () => {
 
   // 3. Resolve Genre (ensuring genre belongs to matched category if matchedCategory exists)
   const resolvedGenreId = (
-    (genreCandidate && (!matchedCategory || candidateGenreObj?.category === matchedCategory) ? genreCandidate : '') ||
+    (candidateGenreObj && (!matchedCategory || candidateGenreObj.category === matchedCategory) ? candidateGenreObj.id : '') ||
     (matchedCategory ? Object.values(GENRE_CONFIGS).find(g => g.category === matchedCategory)?.id : '') ||
     'ceramics-atelier'
   );
 
   const genre = getGenreById(resolvedGenreId);
+  const canonicalGenreId = genre.id;
   const category: CategoryId = matchedCategory || genre.category || 'commerce';
   const TemplateComponent = TEMPLATE_REGISTRY[category] || TEMPLATE_REGISTRY.commerce;
 
@@ -232,7 +235,7 @@ export const PreviewFrame: React.FC = () => {
     n === 'Untitled Project' ||
     n === 'New Design System' ||
     // Preset/wizard sample residue must not override a different genre's brand.
-    (isSampleCeramicsName(n) && resolvedGenreId !== 'ceramics-atelier');
+    (isSampleCeramicsName(n) && canonicalGenreId !== 'ceramics-atelier');
 
   const customName =
     (!isGenericDefault(projectMeta.business?.name) ? projectMeta.business?.name : null) ||
@@ -243,15 +246,15 @@ export const PreviewFrame: React.FC = () => {
     projectMeta.business?.offering?.includes('Hand-thrown stoneware') ||
     projectMeta.business?.offering?.includes('tactile tea sets');
 
-  const customHeadline = (projectMeta.business?.offering && (!isSamplePotteryOffering || resolvedGenreId === 'ceramics-atelier'))
+  const customHeadline = (projectMeta.business?.offering && (!isSamplePotteryOffering || canonicalGenreId === 'ceramics-atelier'))
     ? projectMeta.business.offering
     : undefined;
 
-  const customSubtitle = (projectMeta.business?.audience && (!isSamplePotteryOffering || resolvedGenreId === 'ceramics-atelier'))
+  const customSubtitle = (projectMeta.business?.audience && (!isSamplePotteryOffering || canonicalGenreId === 'ceramics-atelier'))
     ? `Crafted for ${projectMeta.business.audience}.`
     : undefined;
 
-  const content = resolveGenreContent(resolvedGenreId, {
+  const content = resolveGenreContent(canonicalGenreId, {
     brandName: customName || undefined,
     headline: customHeadline || undefined,
     subtitle: customSubtitle || undefined,
@@ -314,14 +317,21 @@ export const PreviewFrame: React.FC = () => {
   };
 
   return (
-    <div className="w-full min-h-screen overflow-x-hidden relative" dir={scriptMeta.dir}>
+    <div
+      className="w-full min-h-screen overflow-x-hidden relative transition-colors duration-200"
+      dir={scriptMeta.dir}
+      style={{
+        backgroundColor: 'var(--color-bg-default)',
+        color: 'var(--color-fg-default)'
+      }}
+    >
       {/* Floating Language Script Switcher Pill when multi-script is configured */}
       {selectedScripts.length > 1 && (
         <aside
           aria-label="Language script switcher"
-          className="fixed top-3 right-4 z-50 flex items-center gap-1.5 p-1 rounded-full bg-white/95 dark:bg-neutral-900/95 border border-neutral-300/80 dark:border-neutral-700 shadow-lg backdrop-blur-md text-[11px] font-bold"
+          className="fixed top-3 right-4 z-50 flex items-center gap-1.5 p-1 rounded-full bg-[var(--color-bg-elevated)]/95 border border-[var(--color-border-default)] shadow-lg backdrop-blur-md text-[11px] font-bold"
         >
-          <Globe className="w-3.5 h-3.5 ml-1.5 text-neutral-600 dark:text-neutral-400" />
+          <Globe className="w-3.5 h-3.5 ml-1.5 text-[var(--color-fg-muted)]" />
           {selectedScripts.map((s) => {
             const meta = getScriptMeta(s);
             const isActive = activeScript === s.toLowerCase();
@@ -332,8 +342,8 @@ export const PreviewFrame: React.FC = () => {
                 onClick={() => setActiveScriptOverride(s.toLowerCase())}
                 className={`px-2.5 py-1 rounded-full transition-all cursor-pointer ${
                   isActive
-                    ? 'bg-neutral-900 text-white dark:bg-white dark:text-neutral-900 shadow-2xs font-bold'
-                    : 'text-neutral-600 dark:text-neutral-300 hover:text-neutral-900'
+                    ? 'bg-[var(--color-action-primary)] text-[var(--color-action-primary-fg)] shadow-2xs font-bold'
+                    : 'text-[var(--color-fg-muted)] hover:text-[var(--color-fg-default)]'
                 }`}
               >
                 {meta.nativeLabel || s}
@@ -350,7 +360,7 @@ export const PreviewFrame: React.FC = () => {
         subtitle={subtitle}
         badge={badge}
         heroImage={localizedContent.heroImage}
-        genreId={resolvedGenreId}
+        genreId={canonicalGenreId}
         components={effectiveComponents}
         buttonStyle={effectiveComponents.buttonStyle}
       />

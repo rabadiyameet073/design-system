@@ -1,8 +1,8 @@
-import { DesignProject } from '../types/designSystem';
+﻿import { DesignProject } from '../types/designSystem';
 import { COLOR_PALETTES } from './palettes';
 import { TYPOGRAPHY_PAIRINGS } from './typographyPairs';
 import { VISUAL_DIRECTIONS } from './visualDirections';
-import { WEBSITE_TYPES } from './websiteTypes';
+import { WEBSITE_TYPES, resolveCategoryId } from './websiteTypes';
 import { DEFAULT_DESIGN_TOKENS, createDefaultTokens } from '../tokens/defaultTokens';
 
 export const SAMPLE_PROJECT_CERAMICS: DesignProject = {
@@ -58,7 +58,7 @@ export const SAMPLE_PROJECT_CERAMICS: DesignProject = {
     cornerRadius: 'small',
     aspectRatio: '4:3',
     treatment: 'clean',
-    customHeroUrl: '/src/assets/images/preview_ecommerce_ceramics_1792316645917.jpg'
+    customHeroUrl: '/images/previews/preview_ecommerce_ceramics_1792316645917.jpg'
   },
   layout: {
     density: 'spacious',
@@ -144,7 +144,7 @@ export const SAMPLE_PROJECT_SAAS: DesignProject = {
     cornerRadius: 'medium',
     aspectRatio: '16:9',
     treatment: 'clean',
-    customHeroUrl: '/src/assets/images/preview_saas_metrics_1792316645998.jpg'
+    customHeroUrl: '/images/previews/preview_saas_metrics_1792316645998.jpg'
   },
   layout: {
     density: 'balanced',
@@ -182,6 +182,7 @@ export function createNewProject(name: string = 'Untitled Website', typeId: stri
   const selectedPalette = COLOR_PALETTES.find(p => p.id === selectedType.recommendedPaletteId) || COLOR_PALETTES[0];
   const selectedPairing = TYPOGRAPHY_PAIRINGS[0];
   const selectedDirection = VISUAL_DIRECTIONS.find(d => d.id === selectedType.recommendedDirection) || VISUAL_DIRECTIONS[0];
+  const resolvedCategory = resolveCategoryId(selectedType.id, selectedType.category);
 
   return {
     id: `project_${Date.now()}_${Math.random().toString(36).substring(2, 7)}`,
@@ -191,11 +192,11 @@ export function createNewProject(name: string = 'Untitled Website', typeId: stri
     updatedAt: Date.now(),
     currentStep: 1,
     completedSteps: [1],
-    tokens: createDefaultTokens('commerce', typeId, name, selectedPalette.primary),
+    tokens: createDefaultTokens(resolvedCategory, selectedType.id, name, selectedPalette.primary),
     websiteType: {
       id: selectedType.id,
       name: selectedType.name,
-      category: selectedType.category,
+      category: resolvedCategory,
       description: selectedType.description,
       characteristics: ['Focused experience', 'Mobile-first']
     },
@@ -236,7 +237,7 @@ export function createNewProject(name: string = 'Untitled Website', typeId: stri
       cornerRadius: 'medium',
       aspectRatio: '16:9',
       treatment: 'clean',
-      customHeroUrl: '/src/assets/images/hero_founder_studio_1792316645323.jpg'
+      customHeroUrl: '/images/previews/hero_founder_studio_1792316645323.jpg'
     },
     layout: {
       density: 'balanced',

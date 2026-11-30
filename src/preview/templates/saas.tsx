@@ -302,40 +302,40 @@ export const studioSystem = defineDesignSystem({
 
       {/* 2. Sleek Developer Header */}
       <header className="sticky top-0 z-40 w-full backdrop-blur-md bg-[var(--color-bg-default)]/95 border-b border-[var(--color-border-default)] transition-colors">
-        <div className="max-w-7xl mx-auto px-6 sm:px-8 h-18 flex items-center justify-between gap-6">
+        <div className="max-w-7xl mx-auto px-4 sm:px-8 min-h-18 py-2.5 flex items-center justify-between gap-4 lg:gap-6">
           {/* Logo & Platform Identifier */}
-          <div className="flex items-center gap-3">
-            <div className="w-8 h-8 rounded-lg bg-[var(--color-action-primary)] text-[var(--color-action-primary-fg)] flex items-center justify-center font-mono font-black text-sm shadow-sm">
+          <div className="flex items-center gap-3 min-w-0">
+            <div className="w-8 h-8 rounded-lg bg-[var(--color-action-primary)] text-[var(--color-action-primary-fg)] flex items-center justify-center font-mono font-black text-sm shadow-sm shrink-0">
               <Cpu className="w-4 h-4" />
             </div>
-            <div className="text-left">
+            <div className="text-left min-w-0">
               <span
-                className="text-base sm:text-lg font-black tracking-tight text-[var(--color-fg-default)] block leading-none"
+                className="text-base sm:text-lg font-black tracking-tight text-[var(--color-fg-default)] block leading-tight truncate whitespace-nowrap max-w-[190px] sm:max-w-[240px]"
                 style={{ fontFamily: 'var(--font-heading)' }}
               >
                 {brandName}
               </span>
-              <span className="text-[10px] font-mono tracking-widest text-[var(--color-fg-muted)] uppercase">
-                Distributed Token Runtime
+              <span className="text-[10px] font-mono tracking-widest text-[var(--color-fg-muted)] uppercase block truncate whitespace-nowrap max-w-[190px] sm:max-w-[240px] mt-0.5">
+                {content?.label || 'Distributed Token Runtime'}
               </span>
             </div>
           </div>
 
           {/* Navigation Links */}
-          <nav className="hidden lg:flex items-center gap-7 text-xs font-semibold tracking-wide text-[var(--color-fg-muted)]">
-            <a href="#code" className="hover:text-[var(--color-fg-default)] transition-colors">Architecture</a>
-            <a href="#telemetry" className="hover:text-[var(--color-fg-default)] transition-colors">Telemetry</a>
-            <a href="#features" className="hover:text-[var(--color-fg-default)] transition-colors">Capabilities</a>
-            <a href="#pricing" className="hover:text-[var(--color-fg-default)] transition-colors">Pricing</a>
-            <a href="#faq" className="hover:text-[var(--color-fg-default)] transition-colors">Developer FAQ</a>
+          <nav className="hidden lg:flex items-center gap-4 xl:gap-6 text-xs font-semibold tracking-wide text-[var(--color-fg-muted)] shrink-0">
+            <a href="#code" className="hover:text-[var(--color-fg-default)] transition-colors whitespace-nowrap">Architecture</a>
+            <a href="#telemetry" className="hover:text-[var(--color-fg-default)] transition-colors whitespace-nowrap">Telemetry</a>
+            <a href="#features" className="hover:text-[var(--color-fg-default)] transition-colors whitespace-nowrap">Capabilities</a>
+            <a href="#pricing" className="hover:text-[var(--color-fg-default)] transition-colors whitespace-nowrap">Pricing</a>
+            <a href="#faq" className="hover:text-[var(--color-fg-default)] transition-colors whitespace-nowrap">FAQ</a>
           </nav>
 
           {/* Actions */}
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-2.5 sm:gap-3 shrink-0">
             <button
               type="button"
               onClick={() => handleCopyCli()}
-              className="hidden sm:inline-flex items-center gap-2 px-3 py-1.5 rounded-lg border border-[var(--color-border-default)] bg-[var(--color-bg-surface)] text-xs font-mono text-[var(--color-fg-muted)] hover:text-[var(--color-fg-default)] transition-colors cursor-pointer"
+              className="hidden xl:inline-flex items-center gap-2 px-3 py-1.5 rounded-lg border border-[var(--color-border-default)] bg-[var(--color-bg-surface)] text-xs font-mono text-[var(--color-fg-muted)] hover:text-[var(--color-fg-default)] transition-colors cursor-pointer whitespace-nowrap"
             >
               <span>$ {content ? `npx ${initPkg}` : 'npx @apex/init'}</span>
               {copiedCmd ? <Check className="w-3.5 h-3.5 text-[var(--color-status-success)]" /> : <Copy className="w-3.5 h-3.5" />}
@@ -343,11 +343,11 @@ export const studioSystem = defineDesignSystem({
 
             <a
               href="#pricing"
-              className="px-5 py-2.5 text-xs font-bold tracking-wide transition-all shadow-[var(--shadow-sm)] hover:opacity-90 cursor-pointer flex items-center gap-2"
+              className="px-4 sm:px-5 py-2.5 text-xs font-bold tracking-wide transition-all shadow-[var(--shadow-sm)] hover:opacity-90 cursor-pointer flex items-center gap-2 whitespace-nowrap shrink-0"
               style={getPrimaryBtnStyle()}
             >
               <span>Deploy in 60s</span>
-              <ArrowRight className="w-3.5 h-3.5" />
+              <ArrowRight className="w-3.5 h-3.5 shrink-0" />
             </a>
           </div>
         </div>

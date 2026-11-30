@@ -237,32 +237,32 @@ export const PortfolioTemplate: React.FC<TemplateProps> = ({
 
       {/* 2. Editorial Header */}
       <header className="w-full border-b sticky top-0 z-40 backdrop-blur-md bg-[var(--color-bg-default)]/90 border-[var(--color-border-default)]">
-        <div className="max-w-7xl mx-auto px-6 h-18 flex items-center justify-between">
-          <div className="flex items-center gap-3">
-            <div className="w-9 h-9 rounded-xl bg-[var(--color-action-primary)] text-[var(--color-action-primary-fg)] flex items-center justify-center shadow-md">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 min-h-18 py-2.5 flex items-center justify-between gap-4">
+          <div className="flex items-center gap-3 min-w-0">
+            <div className="w-9 h-9 rounded-xl bg-[var(--color-action-primary)] text-[var(--color-action-primary-fg)] flex items-center justify-center shadow-md shrink-0">
               <Sparkles className="w-5 h-5" />
             </div>
-            <div>
-              <span className="font-mono font-extrabold text-lg tracking-tight">{brandName}</span>
-              <span className="hidden sm:inline-block ml-2 text-[10px] font-mono uppercase tracking-widest text-[var(--color-fg-muted)] border-l pl-2 border-[var(--color-border-default)]">
-                Design &amp; Direction
+            <div className="flex items-center min-w-0">
+              <span className="font-mono font-extrabold text-base sm:text-lg tracking-tight truncate whitespace-nowrap max-w-[180px] sm:max-w-[240px]">{brandName}</span>
+              <span className="hidden xl:inline-block ml-2 text-[10px] font-mono uppercase tracking-widest text-[var(--color-fg-muted)] border-l pl-2 border-[var(--color-border-default)] whitespace-nowrap">
+                {content?.label || 'Design & Direction'}
               </span>
             </div>
           </div>
 
-          <nav className="hidden md:flex items-center gap-8 text-sm font-medium text-[var(--color-fg-muted)]">
-            <a href="#works" className="hover:text-[var(--color-fg-default)] transition-colors">Selected Works</a>
-            <a href="#capabilities" className="hover:text-[var(--color-fg-default)] transition-colors">Capabilities</a>
-            <a href="#process" className="hover:text-[var(--color-fg-default)] transition-colors">Process</a>
-            <a href="#endorsements" className="hover:text-[var(--color-fg-default)] transition-colors">Accolades</a>
-            <a href="#inquiry" className="hover:text-[var(--color-fg-default)] transition-colors">Inquiry Terminal</a>
+          <nav className="hidden lg:flex items-center gap-5 xl:gap-7 text-xs sm:text-sm font-medium text-[var(--color-fg-muted)] shrink-0">
+            <a href="#works" className="hover:text-[var(--color-fg-default)] transition-colors whitespace-nowrap">Selected Works</a>
+            <a href="#capabilities" className="hover:text-[var(--color-fg-default)] transition-colors whitespace-nowrap">Capabilities</a>
+            <a href="#process" className="hover:text-[var(--color-fg-default)] transition-colors whitespace-nowrap">Process</a>
+            <a href="#endorsements" className="hover:text-[var(--color-fg-default)] transition-colors whitespace-nowrap">Accolades</a>
+            <a href="#inquiry" className="hover:text-[var(--color-fg-default)] transition-colors whitespace-nowrap">Inquiry</a>
           </nav>
 
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-3 shrink-0">
             <a
               href="#inquiry"
               style={getPrimaryBtnStyle()}
-              className="px-4 py-2 text-xs font-bold shadow-sm hover:opacity-95"
+              className="px-4 py-2 text-xs font-bold shadow-sm hover:opacity-95 whitespace-nowrap shrink-0"
             >
               Initiate Project
             </a>

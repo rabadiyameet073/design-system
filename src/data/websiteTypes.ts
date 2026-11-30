@@ -1,3 +1,5 @@
+import { CategoryId } from '../tokens/types';
+
 export interface WebsiteTypeDefinition {
   id: string;
   name: string;
@@ -354,3 +356,25 @@ export const CATEGORIES = [
   'Platform & Community',
   'General'
 ];
+
+/**
+ * Maps any WebsiteType id + display category name to one of the 8 canonical CategoryId templates.
+ */
+export function resolveCategoryId(id: string, categoryName: string): CategoryId {
+  const cat = (categoryName || '').toLowerCase();
+  if (['ecommerce', 'fashion', 'electronics', 'beauty', 'luxury', 'membership', 'marketplace'].includes(id)) return 'commerce';
+  if (['saas-product', 'ai-tool', 'admin-dashboard', 'startup-landing', 'job-board', 'community', 'custom'].includes(id)) return 'saas';
+  if (['education-platform', 'online-course', 'university', 'academic-research'].includes(id)) return 'education';
+  if (['personal-portfolio', 'developer-portfolio', 'creative-portfolio', 'digital-agency', 'corporate-business'].includes(id)) return 'portfolio';
+  if (['restaurant', 'travel-booking', 'healthcare', 'event-website'].includes(id)) return 'hospitality';
+  if (['fintech'].includes(id) || cat.includes('finance') || cat.includes('legal')) return 'finance';
+  if (['real-estate'].includes(id) || cat.includes('property') || cat.includes('space') || cat.includes('architecture')) return 'architecture';
+  if (['blog-editorial', 'news-media', 'documentation', 'nonprofit'].includes(id) || cat.includes('publishing') || cat.includes('media') || cat.includes('mission')) return 'publishing';
+
+  if (cat.includes('commerce') || cat.includes('retail')) return 'commerce';
+  if (cat.includes('software') || cat.includes('technology') || cat.includes('tech')) return 'saas';
+  if (cat.includes('education')) return 'education';
+  if (cat.includes('portfolio') || cat.includes('creative') || cat.includes('agency')) return 'portfolio';
+  if (cat.includes('local') || cat.includes('service') || cat.includes('hospitality')) return 'hospitality';
+  return 'commerce';
+}

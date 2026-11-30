@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+﻿import React, { useState } from 'react';
 import { TemplateProps } from './index';
 import { ContentItem, ResolvedGenreContent } from '../genres/genreContent';
 import {
@@ -61,7 +61,7 @@ const FLAGSHIP_PRODUCTS: ProductItem[] = [
     badge: 'Flagship Edition',
     category: 'headphones',
     specs: ['5Hz – 48kHz Frequency', '<0.02% THD', 'LDAC & aptX Lossless', '235g Titanium'],
-    image: '/src/assets/images/preview_saas_metrics_1792316645998.jpg',
+    image: '/images/previews/preview_saas_metrics_1792316645998.jpg',
     colorways: [
       { name: 'Titanium Silver', hex: 'var(--color-neutral-300)' },
       { name: 'Space Obsidian', hex: 'var(--color-neutral-900)' },
@@ -78,7 +78,7 @@ const FLAGSHIP_PRODUCTS: ProductItem[] = [
     badge: 'Studio Pick',
     category: 'earphones',
     specs: ['Custom Quad Drivers', 'IPX5 Water Resistant', '40h Total Playtime', 'MagSafe Case'],
-    image: '/src/assets/images/preview_ecommerce_ceramics_1792316645917.jpg',
+    image: '/images/previews/preview_ecommerce_ceramics_1792316645917.jpg',
     colorways: [
       { name: 'Matte Graphite', hex: 'var(--color-neutral-700)' },
       { name: 'Arctic Ceramic', hex: 'var(--color-neutral-100)' }
@@ -94,7 +94,7 @@ const FLAGSHIP_PRODUCTS: ProductItem[] = [
     badge: 'Audiophile Spec',
     category: 'hardware',
     specs: ['CNC Billet Chassis', 'Balanced 4.4mm + XLR', '130dB SNR Output', 'OLED Scope'],
-    image: '/src/assets/images/preview_editorial_arch_1792316647413.jpg',
+    image: '/images/previews/preview_editorial_arch_1792316647413.jpg',
     colorways: [
       { name: 'Anodized Black', hex: 'var(--color-neutral-950)' },
       { name: 'Silver Machined', hex: 'var(--color-neutral-200)' }
@@ -110,7 +110,7 @@ const FLAGSHIP_PRODUCTS: ProductItem[] = [
     badge: 'Essential Companion',
     category: 'accessories',
     specs: ['Solid Brass Core', '15W Fast Charge', 'Anti-Slip Micro-Suction', 'Braided Cable'],
-    image: '/src/assets/images/hero_founder_studio_1792316645323.jpg',
+    image: '/images/previews/hero_founder_studio_1792316645323.jpg',
     colorways: [
       { name: 'Raw Brass & Oak', hex: 'var(--color-accent-600)' },
       { name: 'Blackened Steel', hex: 'var(--color-neutral-800)' }
@@ -457,14 +457,14 @@ export const CommerceTemplate: React.FC<TemplateProps> = ({
 
       {/* 2. Floating Sleek Header */}
       <header className="sticky top-0 z-40 w-full backdrop-blur-md bg-[var(--color-bg-default)]/90 border-b border-[var(--color-border-default)] transition-colors">
-        <div className="max-w-7xl mx-auto px-6 sm:px-8 h-16 flex items-center justify-between gap-6">
+        <div className="max-w-7xl mx-auto px-4 sm:px-8 min-h-16 py-2 flex items-center justify-between gap-4 lg:gap-6">
           {/* Logo */}
-          <div className="flex items-center gap-3">
-            <div className="w-7 h-7 rounded-lg bg-[var(--color-action-primary)] text-[var(--color-action-primary-fg)] flex items-center justify-center font-black text-sm tracking-tighter">
+          <div className="flex items-center gap-3 min-w-0">
+            <div className="w-7 h-7 rounded-lg bg-[var(--color-action-primary)] text-[var(--color-action-primary-fg)] flex items-center justify-center font-black text-sm tracking-tighter shrink-0">
               <Radio className="w-4 h-4" />
             </div>
             <span
-              className="text-lg font-black tracking-wider uppercase text-[var(--color-fg-default)]"
+              className="text-base sm:text-lg font-black tracking-wider uppercase text-[var(--color-fg-default)] truncate whitespace-nowrap max-w-[180px] sm:max-w-[260px]"
               style={{ fontFamily: 'var(--font-heading)' }}
             >
               {brandName}
@@ -472,23 +472,23 @@ export const CommerceTemplate: React.FC<TemplateProps> = ({
           </div>
 
           {/* Navigation Links */}
-          <nav className="hidden md:flex items-center gap-8 text-xs font-semibold tracking-wide text-[var(--color-fg-muted)] uppercase">
+          <nav className="hidden lg:flex items-center gap-5 xl:gap-7 text-xs font-semibold tracking-wide text-[var(--color-fg-muted)] uppercase shrink-0">
             {navLinks.map((link, index) => (
-              <a key={`${link.href}-${index}`} href={link.href} className="hover:text-[var(--color-fg-default)] transition-colors">{link.label}</a>
+              <a key={`${link.href}-${index}`} href={link.href} className="hover:text-[var(--color-fg-default)] transition-colors whitespace-nowrap">{link.label}</a>
             ))}
           </nav>
 
           {/* Actions & Cart Badge */}
-          <div className="flex items-center gap-4">
-            <span className="text-xs font-mono font-medium text-[var(--color-fg-muted)] hidden sm:inline">
+          <div className="flex items-center gap-3 shrink-0">
+            <span className="text-xs font-mono font-medium text-[var(--color-fg-muted)] hidden xl:inline whitespace-nowrap">
               {isSouthAsianScript ? 'INR (₹)' : (isArabicScript ? 'AED (د.إ)' : 'USD ($)')}
             </span>
             <button
               type="button"
               onClick={() => handleAddToCart(PRODUCTS[0]?.name || brandName)}
-              className="flex items-center gap-2 px-3 py-1.5 rounded-full border border-[var(--color-border-default)] bg-[var(--color-bg-surface)] hover:bg-[var(--color-bg-default)] transition-all text-xs font-semibold cursor-pointer"
+              className="flex items-center gap-2 px-3 py-1.5 rounded-full border border-[var(--color-border-default)] bg-[var(--color-bg-surface)] hover:bg-[var(--color-bg-default)] transition-all text-xs font-semibold cursor-pointer whitespace-nowrap shrink-0"
             >
-              <ShoppingBag className="w-3.5 h-3.5 text-[var(--color-action-primary)]" />
+              <ShoppingBag className="w-3.5 h-3.5 text-[var(--color-action-primary)] shrink-0" />
               <span>{content?.ui?.cart || 'Cart'}</span>
               <span className="w-4 h-4 rounded-full bg-[var(--color-action-primary)] text-[var(--color-action-primary-fg)] text-[10px] flex items-center justify-center font-bold">
                 {cartCount}
@@ -496,11 +496,11 @@ export const CommerceTemplate: React.FC<TemplateProps> = ({
             </button>
             <a
               href="#products"
-              className="hidden sm:inline-flex items-center gap-2 px-4 py-2 text-xs font-bold tracking-wide transition-all shadow-[var(--shadow-sm)] hover:opacity-90 cursor-pointer"
+              className="hidden sm:inline-flex items-center gap-2 px-4 py-2 text-xs font-bold tracking-wide transition-all shadow-[var(--shadow-sm)] hover:opacity-90 cursor-pointer whitespace-nowrap shrink-0"
               style={getPrimaryBtnStyle()}
             >
               <span>{content?.primaryAction || 'Pre-Order Now'}</span>
-              <ArrowRight className="w-3.5 h-3.5" />
+              <ArrowRight className="w-3.5 h-3.5 shrink-0" />
             </a>
           </div>
         </div>
@@ -598,7 +598,7 @@ export const CommerceTemplate: React.FC<TemplateProps> = ({
                 style={{ borderRadius: 'var(--radius-card, var(--radius-lg, 24px))' }}
               >
                 <img
-                  src={effectiveHeroImage || '/src/assets/images/preview_saas_metrics_1792316645998.jpg'}
+                  src={effectiveHeroImage || '/images/previews/preview_saas_metrics_1792316645998.jpg'}
                   alt={`${brandName} hero`}
                   className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
                   style={{ borderRadius: 'calc(var(--radius-card, 24px) - 8px)', filter: 'var(--image-filter, none)' }}
