@@ -1,6 +1,8 @@
 import React, { useState } from 'react';
+import { Keyboard, Moon, Sun } from 'lucide-react';
 import { DesignProject } from '../../types/designSystem';
 import { useAuth } from '../../context/auth-context';
+import { useStudioTheme } from '../../context/StudioThemeContext';
 import { StudioView } from '../../utils/router';
 import { UserProfileModal } from '../auth/UserProfileModal';
 
@@ -26,35 +28,51 @@ export const Header: React.FC<HeaderProps> = ({
   onStartNewDesign
 }) => {
   const { user, setIsOAuthModalOpen, logout } = useAuth();
+  const { theme, toggleTheme, isTransitioning } = useStudioTheme();
   const [isUserMenuOpen, setIsUserMenuOpen] = useState(false);
   const [isProfileModalOpen, setIsProfileModalOpen] = useState(false);
 
   const navLink = (active: boolean) =>
-    `relative whitespace-nowrap shrink-0 transition-all font-sans text-xs sm:text-[13px] font-semibold tracking-wide ${
+    `relative whitespace-nowrap shrink-0 transition-all font-sans text-xs lg:text-[13px] font-semibold tracking-tight px-3 lg:px-3.5 py-1.5 rounded-full ${
       active
-        ? 'text-ink font-bold after:absolute after:-bottom-5 after:left-0 after:right-0 after:h-[2px] after:bg-clay after:rounded-full'
-        : 'text-ink/65 hover:text-ink hover:-translate-y-0.5'
+        ? 'text-ink font-bold bg-white/30 dark:bg-white/[0.12] border border-black/[0.06] dark:border-white/[0.16] shadow-[inset_0_1px_0_rgba(255,255,255,0.6)] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.16)]'
+        : 'text-ink/75 hover:text-ink hover:bg-white/20 dark:hover:bg-white/[0.07] border border-transparent'
     }`;
 
   return (
-    <header role="banner" className="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-rule font-sans shadow-2xs">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 h-16 sm:h-18 flex items-center justify-between gap-4 sm:gap-6">
-        {/* Zone 1: brand logo */}
+    <header role="banner" className="sticky top-0 z-40 studio-glass-header font-sans transition-colors duration-300 w-full">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 h-16 sm:h-17 flex items-center justify-between gap-3 xl:gap-6">
+        {/* Zone 1: transparent brand mark + adaptive wordmark */}
         <button
           onClick={() => onNavigate('landing')}
-          className="hover:opacity-90 transition-opacity text-left flex items-center shrink-0 cursor-pointer py-1"
+          className="group hover:opacity-95 transition-opacity text-left flex items-center gap-2.5 shrink-0 cursor-pointer py-1 bg-transparent"
           title="Design System Studio Home"
           aria-label="Design System Studio Home"
         >
           <img
-            src="/logo.png"
-            alt="Design System Studio"
-            className="h-11 sm:h-13 md:h-14 w-auto object-contain max-h-14 shrink-0 mix-blend-multiply select-none"
+            src="/icon-transparent.png"
+            alt=""
+            aria-hidden="true"
+            className="h-8 sm:h-9 w-auto object-contain shrink-0 drop-shadow-[0_2px_6px_rgba(0,0,0,0.14)] transition-transform duration-300 group-hover:scale-[1.03] select-none"
           />
+          <span className="flex flex-col leading-none select-none">
+            <span className="font-display text-[15px] sm:text-[16px] font-extrabold tracking-[-0.03em] leading-[1.05] whitespace-nowrap">
+              <span className="text-ink">Design </span>
+              <span className="text-transparent bg-clip-text bg-gradient-to-r from-sky-500 via-fuchsia-500 to-amber-500">
+                System
+              </span>
+            </span>
+            <span className="mt-0.5 font-mono text-[8.5px] sm:text-[9px] font-bold uppercase tracking-[0.34em] text-ink/70 whitespace-nowrap">
+              STUDIO
+            </span>
+          </span>
         </button>
 
-        {/* Zone 2: text navigation links — Luxury Editorial font */}
-        <nav aria-label="Main studio navigation" className="hidden md:flex items-center gap-6 lg:gap-8 font-sans">
+        {/* Zone 2: centered Apple-glass segmented navigation rail */}
+        <nav
+          aria-label="Main studio navigation"
+          className="hidden md:flex items-center gap-0.5 p-1 rounded-full bg-black/[0.025] dark:bg-white/[0.03] border border-black/[0.07] dark:border-white/[0.11] shrink-0"
+        >
           <button
             onClick={() => onNavigate('landing')}
             className={navLink(currentView === 'landing')}
@@ -85,44 +103,28 @@ export const Header: React.FC<HeaderProps> = ({
           )}
         </nav>
 
-        {/* Zone 3: account state + primary action */}
-        <div className="flex items-center gap-3 shrink-0">
-          {onOpenShortcuts && (
-            <button
-              onClick={onOpenShortcuts}
-              className="w-8 h-8 rounded-xl border border-ink/15 hover:border-ink/35 bg-white hover:bg-neutral-50 hidden sm:flex items-center justify-center text-xs font-bold text-ink/70 hover:text-ink transition-colors cursor-pointer shadow-2xs"
-              title="Keyboard Shortcuts (?)"
-            >
-              ?
-            </button>
-          )}
-
+        {/* Zone 3: account + primary CTA + far-right utility controls */}
+        <div className="flex items-center gap-2 shrink-0">
           {/* Real-Time Google Auth User State */}
           {user ? (
             <div className="relative">
               <button
                 onClick={() => setIsUserMenuOpen(!isUserMenuOpen)}
-                className="group flex items-stretch rounded-xl border border-ink/15 hover:border-ink/35 bg-white hover:bg-ink/[0.03] transition-all text-xs text-ink overflow-hidden shrink-0 cursor-pointer shadow-2xs"
+                className="studio-preserve-light group flex items-stretch rounded-xl border border-black/[0.09] dark:border-white/[0.15] hover:border-black/20 dark:hover:border-white/25 bg-white/15 dark:bg-white/[0.04] hover:bg-white/35 dark:hover:bg-white/[0.12] backdrop-blur-md transition-all text-xs text-ink overflow-hidden shrink-0 cursor-pointer shadow-[inset_0_1px_0_rgba(255,255,255,0.45)] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.12)]"
                 title="Account Settings"
               >
                 {/* Left Chamber: User Avatar */}
-                <div className="flex items-center justify-center px-2.5 py-1.5 bg-ink/[0.03] border-r border-ink/15">
-                  <div className="relative">
-                    <img
-                      src={user.avatar}
-                      alt={user.name}
-                      className="w-5 h-5 rounded-full object-cover border border-ink/15"
-                    />
-                    <span className="absolute -bottom-0.5 -right-0.5 w-2 h-2 rounded-full bg-emerald-500 ring-1 ring-white" />
-                  </div>
+                <div className="flex items-center justify-center px-2.5 py-1.5 bg-black/[0.02] dark:bg-white/[0.03] border-r border-black/[0.08] dark:border-white/[0.12]">
+                  <img
+                    src={user.avatar}
+                    alt={user.name}
+                    className="w-5 h-5 rounded-full object-cover border border-ink/15"
+                  />
                 </div>
                 {/* Right Chamber: User Name & Dropdown Arrow */}
                 <div className="flex items-center gap-2 px-3 py-1.5">
-                  <span className="font-semibold max-w-[100px] truncate hidden sm:inline">
+                  <span className="font-semibold max-w-[120px] truncate hidden sm:inline">
                     {user.name}
-                  </span>
-                  <span className="text-[10px] bg-clay-wash text-clay font-bold px-1.5 py-0.5 rounded hidden md:inline">
-                    Live
                   </span>
                   <svg
                     className="w-3.5 h-3.5 text-ink/40 group-hover:text-ink transition-colors"
@@ -140,14 +142,10 @@ export const Header: React.FC<HeaderProps> = ({
 
               {/* User Dropdown */}
               {isUserMenuOpen && (
-                <div className="absolute right-0 mt-2 w-60 bg-white rounded-xl shadow-lg border border-rule p-2 z-50 text-xs">
+                <div className="absolute right-0 mt-2 w-60 bg-white/88 dark:bg-[#14161e]/90 backdrop-blur-2xl rounded-2xl shadow-2xl border border-black/[0.09] dark:border-white/[0.12] p-2 z-50 text-xs">
                   <div className="px-3 py-2 border-b border-rule mb-1">
                     <p className="font-bold text-ink truncate">{user.name}</p>
                     <p className="text-ink/50 text-[11px] truncate">{user.email}</p>
-                    <div className="mt-1.5 flex items-center gap-1.5 text-[10px] text-clay font-mono bg-clay-wash px-2 py-0.5 rounded">
-                      <span className="w-1.5 h-1.5 rounded-full bg-clay" />
-                      <span>{user.provider === 'google' ? 'Google Verified' : 'Session Active'}</span>
-                    </div>
                   </div>
 
                   <button
@@ -193,11 +191,11 @@ export const Header: React.FC<HeaderProps> = ({
             /* Split-Chamber Google Sign In Button */
             <button
               onClick={() => setIsOAuthModalOpen(true)}
-              className="group flex items-stretch rounded-xl bg-white hover:bg-stone-50 text-ink border border-ink/20 hover:border-ink/40 shadow-2xs hover:shadow-xs transition-all active:scale-[0.98] overflow-hidden shrink-0 cursor-pointer text-xs font-bold font-sans"
-              title="Sign in with Google in real-time"
+              className="studio-preserve-light group flex items-stretch rounded-xl bg-white/15 dark:bg-white/[0.04] hover:bg-white/35 dark:hover:bg-white/[0.12] backdrop-blur-md text-ink border border-black/[0.09] dark:border-white/[0.15] hover:border-black/20 dark:hover:border-white/25 shadow-[inset_0_1px_0_rgba(255,255,255,0.45)] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.12)] transition-all active:scale-[0.98] overflow-hidden shrink-0 cursor-pointer text-xs font-bold font-sans"
+              title="Sign in with Google"
             >
               {/* Left Chamber: Google 4-Color SVG */}
-              <div className="flex items-center justify-center px-2.5 sm:px-3 py-2 bg-ink/[0.03] group-hover:bg-ink/[0.06] border-r border-ink/15 transition-colors">
+              <div className="flex items-center justify-center px-2.5 sm:px-3 py-2 bg-black/[0.02] dark:bg-white/[0.03] group-hover:bg-black/[0.04] dark:group-hover:bg-white/[0.06] border-r border-black/[0.08] dark:border-white/[0.12] transition-colors">
                 <svg className="w-4 h-4 shrink-0" viewBox="0 0 24 24">
                   <path
                     fill="#4285F4"
@@ -219,8 +217,8 @@ export const Header: React.FC<HeaderProps> = ({
               </div>
               {/* Right Chamber: Label */}
               <div className="flex items-center justify-center px-3 sm:px-3.5 py-2 tracking-wide whitespace-nowrap">
-                <span className="hidden sm:inline">Sign In with Google</span>
-                <span className="sm:hidden">Sign In</span>
+                <span className="hidden xl:inline">Sign In with Google</span>
+                <span className="xl:hidden">Sign In</span>
               </div>
             </button>
           )}
@@ -228,10 +226,10 @@ export const Header: React.FC<HeaderProps> = ({
           {currentView === 'wizard' && onTogglePreviewDrawer && (
             <button
               onClick={onTogglePreviewDrawer}
-              className={`group hidden lg:flex items-stretch rounded-xl border transition-all active:scale-[0.98] overflow-hidden shrink-0 cursor-pointer text-xs font-medium ${
+                className={`studio-preserve-light group hidden lg:flex items-stretch rounded-xl border transition-all active:scale-[0.98] overflow-hidden shrink-0 cursor-pointer text-xs font-medium backdrop-blur-md ${
                 isPreviewDrawerOpen
                   ? 'bg-ink text-white border-ink'
-                  : 'bg-white text-ink border-ink/20 hover:border-ink/40 hover:bg-ink/[0.03]'
+                  : 'bg-white/15 dark:bg-white/[0.04] hover:bg-white/35 dark:hover:bg-white/[0.12] text-ink border-black/[0.09] dark:border-white/[0.15] hover:border-black/20 dark:hover:border-white/25'
               }`}
               title="Toggle Live Website Preview"
             >
@@ -281,9 +279,9 @@ export const Header: React.FC<HeaderProps> = ({
                 </svg>
               </div>
               {/* Right Chamber: Label */}
-              <div className="flex items-center justify-center px-3.5 sm:px-4 py-2 tracking-wide whitespace-nowrap">
-                <span className="hidden sm:inline">Create Design System</span>
-                <span className="sm:hidden">Create System</span>
+              <div className="flex items-center justify-center px-3 sm:px-4 py-2 tracking-wide whitespace-nowrap">
+                <span className="hidden xl:inline">Create Design System</span>
+                <span className="xl:hidden">Create System</span>
               </div>
             </button>
           ) : (
@@ -313,6 +311,48 @@ export const Header: React.FC<HeaderProps> = ({
               </div>
             </button>
           )}
+
+          {/* Far-Right Utility Controls (Shortcuts + Theme Switch) */}
+          <div className="flex items-center gap-1.5 pl-1.5 ml-0.5 border-l border-black/[0.09] dark:border-white/[0.14] shrink-0">
+            {onOpenShortcuts && (
+              <button
+                type="button"
+                onClick={onOpenShortcuts}
+                className="studio-preserve-light group hidden sm:inline-flex items-center justify-center gap-1.5 h-9 px-2.5 xl:px-3 rounded-full border border-black/[0.09] dark:border-white/[0.15] hover:border-black/20 dark:hover:border-white/25 bg-white/15 dark:bg-white/[0.04] hover:bg-white/35 dark:hover:bg-white/[0.12] backdrop-blur-md text-xs font-semibold text-ink/85 hover:text-ink transition-all active:scale-[0.98] cursor-pointer shadow-[inset_0_1px_0_rgba(255,255,255,0.45)] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.12)] shrink-0"
+                title="Keyboard Shortcuts"
+                aria-label="Keyboard Shortcuts"
+              >
+                <Keyboard
+                  className="w-4 h-4 text-ink/75 group-hover:text-clay transition-colors shrink-0"
+                  aria-hidden="true"
+                />
+                <span className="hidden xl:inline">Shortcuts</span>
+              </button>
+            )}
+
+            {/* Icon-only Light / Dark Mode Switch */}
+            <button
+              type="button"
+              onClick={toggleTheme}
+              disabled={isTransitioning}
+              aria-pressed={theme === 'dark'}
+              aria-label={theme === 'dark' ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
+              title={theme === 'dark' ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
+              className="studio-preserve-light group inline-flex items-center justify-center w-9 h-9 rounded-full border border-black/[0.09] dark:border-white/[0.15] hover:border-black/20 dark:hover:border-white/25 bg-white/15 dark:bg-white/[0.04] hover:bg-white/35 dark:hover:bg-white/[0.12] backdrop-blur-md text-ink/85 hover:text-ink transition-all active:scale-[0.96] cursor-pointer shadow-[inset_0_1px_0_rgba(255,255,255,0.45)] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.12)] shrink-0 disabled:opacity-75"
+            >
+              {theme === 'dark' ? (
+                <Sun
+                  className="w-4 h-4 text-amber-400 transition-transform duration-300 group-hover:rotate-45 shrink-0"
+                  aria-hidden="true"
+                />
+              ) : (
+                <Moon
+                  className="w-4 h-4 text-ink/75 group-hover:text-clay transition-transform duration-300 group-hover:-rotate-12 shrink-0"
+                  aria-hidden="true"
+                />
+              )}
+            </button>
+          </div>
         </div>
       </div>
 
