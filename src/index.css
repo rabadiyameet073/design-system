@@ -241,13 +241,15 @@ html {
 
 .dss-panel-in {
   position: absolute;
-  inset: 0 clamp(18px, 2.8vw, 52px);
+  inset: 0 clamp(18px, 2.6vw, 48px);
   display: grid;
-  grid-template-columns: minmax(0, 1.15fr) minmax(300px, 1fr);
+  grid-template-columns: minmax(0, 1.15fr) minmax(260px, 1fr);
   align-items: center;
   align-content: center;
-  gap: clamp(20px, 2.8vw, 48px);
+  gap: clamp(18px, 2.5vw, 44px);
   width: auto;
+  overflow-y: auto;
+  padding-block: clamp(12px, 2vh, 24px);
   opacity: 0;
   pointer-events: none;
   transition: opacity 0.35s ease;
@@ -348,30 +350,36 @@ html {
   opacity: 0;
 }
 
-@media (max-width: 768px) {
+@media (max-width: 1023px) {
   .dss-accordion-track {
     flex-direction: column;
+    overflow: visible;
   }
   .dss-accordion-panel {
     flex: none;
     height: auto;
+    overflow: visible;
     border-right: none;
     border-bottom: 1px solid #EEF0EA;
   }
+  html[data-studio-theme="dark"] .dss-accordion-panel {
+    border-bottom-color: #23252d;
+  }
   .dss-panel-in {
     position: relative;
-    left: auto;
-    right: auto;
-    bottom: auto;
+    inset: auto;
     padding: 24px 16px;
     width: auto;
-    display: flex;
-    flex-direction: column;
-    align-items: flex-start;
+    overflow-y: visible;
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 20px;
+    align-items: start;
     opacity: 1 !important;
     pointer-events: auto !important;
   }
-  .dss-step {
+  .dss-step,
+  .dss-specimen {
     max-width: 100%;
     opacity: 1 !important;
     transform: none !important;
@@ -381,6 +389,15 @@ html {
   .dss-vertical-label,
   .dss-collapsed-num {
     display: none;
+  }
+}
+
+@media (min-width: 768px) and (max-width: 1023px) {
+  .dss-panel-in {
+    padding: 28px 24px;
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+    align-items: center;
+    gap: 24px;
   }
 }
 
@@ -566,30 +583,6 @@ html {
   transform-origin: left;
   animation: dssIntroSwatch 1.05s cubic-bezier(0.22, 1, 0.36, 1) both;
   animation-delay: var(--d);
-}
-.dss-intro-skip {
-  position: absolute;
-  right: 5%;
-  bottom: 7%;
-  background: rgba(247, 245, 238, 0.06);
-  border: 1px solid rgba(247, 245, 238, 0.16);
-  border-radius: 9999px;
-  padding: 7px 14px;
-  color: #f7f5ee;
-  font-family: inherit;
-  font-size: 12px;
-  letter-spacing: 0.02em;
-  cursor: pointer;
-  opacity: 0.78;
-  transition: opacity 0.25s ease, background-color 0.25s ease, border-color 0.25s ease;
-}
-.dss-intro-skip:hover {
-  opacity: 1;
-  background: rgba(247, 245, 238, 0.12);
-  border-color: rgba(247, 245, 238, 0.3);
-}
-.dss-intro-exit .dss-intro-skip {
-  opacity: 0;
 }
 .dss-intro-exit {
   animation: dssIntroCurtain 0.95s cubic-bezier(0.76, 0, 0.24, 1) forwards;

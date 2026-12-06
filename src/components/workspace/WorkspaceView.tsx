@@ -55,9 +55,9 @@ export const WorkspaceView: React.FC<WorkspaceViewProps> = ({
   const resolvedTypography = getResolvedProjectTypography(project);
 
   return (
-    <div className="max-w-7xl mx-auto px-6 py-8">
+    <div className="max-w-7xl mx-auto px-4 sm:px-6 py-6 sm:py-8">
       {/* Workspace Banner */}
-      <div className="bg-white border border-neutral-200 rounded-xl p-6 mb-8 shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-6">
+      <div className="bg-white border border-neutral-200 rounded-xl p-4 sm:p-6 mb-6 sm:mb-8 shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-4 sm:gap-6">
         <div>
           <div className="flex items-center gap-2 text-xs text-neutral-500 mb-1">
             <span>{project.websiteType.name}</span>
@@ -334,7 +334,7 @@ export const WorkspaceView: React.FC<WorkspaceViewProps> = ({
 
       {/* Tab 2: Rendered Website Preview */}
       {activeTab === 'components' && (
-        <div className="h-[750px] w-full">
+        <div className="h-[480px] sm:h-[620px] lg:h-[720px] w-full">
           <LiveWebsitePreview project={project} initialViewport="desktop" />
         </div>
       )}

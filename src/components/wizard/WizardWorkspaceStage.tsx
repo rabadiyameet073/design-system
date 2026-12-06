@@ -245,9 +245,9 @@ export const WizardWorkspaceStage: React.FC<WizardWorkspaceStageProps> = ({
   const getViewportWidth = () => {
     switch (viewport) {
       case 'mobile':
-        return 'w-[375px] max-w-[375px]';
+        return 'w-[375px] max-w-full shrink-0';
       case 'tablet':
-        return 'w-[768px] max-w-[768px]';
+        return 'w-[768px] shrink-0';
       case 'desktop':
       default:
         return 'w-full max-w-full';
@@ -255,9 +255,9 @@ export const WizardWorkspaceStage: React.FC<WizardWorkspaceStageProps> = ({
   };
 
   return (
-    <div className="flex-1 flex flex-col overflow-hidden bg-neutral-100/70">
+    <div className="flex-1 flex flex-col min-h-0 overflow-hidden bg-neutral-100/70">
       {/* ================= TOP PERMANENT WORKBENCH RIBBON ================= */}
-      <div className="bg-white border-b border-neutral-200 px-4 sm:px-6 py-2.5 flex items-center justify-between gap-4 shrink-0 shadow-2xs z-20">
+      <div className="bg-white border-b border-neutral-200 px-3 sm:px-5 py-2 flex flex-wrap items-center justify-between gap-2.5 sm:gap-4 shrink-0 shadow-2xs z-20">
         {/* Left: Active Website Identity & Draft Preview Status */}
         <div className="flex items-center gap-2.5 flex-wrap min-w-0">
           <div className="flex items-center gap-2">
@@ -412,10 +412,10 @@ export const WizardWorkspaceStage: React.FC<WizardWorkspaceStageProps> = ({
       </div>
 
       {/* ================= MAIN DUAL WORKBENCH STAGE ================= */}
-      <div className="flex-1 flex overflow-hidden relative">
+      <div className="flex-1 flex min-h-0 overflow-hidden relative">
         {/* LEFT PANE: QUESTIONS & OPTIONS FORM */}
         <main
-          className={`overflow-y-auto px-4 sm:px-6 lg:px-8 py-6 pb-28 transition-all duration-300 ${
+          className={`overflow-y-auto px-4 sm:px-6 lg:px-7 py-5 sm:py-6 pb-28 lg:pb-16 transition-all duration-300 min-h-0 ${
             layoutMode === 'split'
               ? 'w-full lg:w-[48%] xl:w-[46%] shrink-0 border-r border-neutral-200 bg-white'
               : layoutMode === 'focus-form'
@@ -428,18 +428,18 @@ export const WizardWorkspaceStage: React.FC<WizardWorkspaceStageProps> = ({
 
         {/* RIGHT PANE: LIVE INTERACTIVE IFRAME PREVIEW STAGE */}
         <aside
-          className={`flex-col bg-[#080B11] transition-all duration-300 relative overflow-hidden ${
+          className={`flex-col bg-[#080B11] transition-all duration-300 relative overflow-hidden min-h-0 ${
             mobileTab === 'preview'
-              ? 'flex w-full h-full p-2'
+              ? 'flex w-full min-h-[calc(100dvh-13rem)] lg:min-h-0 lg:h-full p-2 pb-20 lg:pb-4'
               : layoutMode === 'focus-preview'
-                ? 'flex w-full h-full p-4 sm:p-6'
+                ? 'flex w-full h-full p-3 sm:p-5'
                 : layoutMode === 'split'
-                  ? 'hidden lg:flex flex-1 min-w-0 p-4'
+                  ? 'hidden lg:flex flex-1 min-w-0 h-full p-3 xl:p-4'
                   : 'hidden'
           }`}
         >
           {/* Always-On Preview Toolbar: Viewports, Light/Dark, A11y Badge */}
-          <div className="pb-3 mb-2 flex items-center justify-between border-b border-neutral-800 text-white shrink-0">
+          <div className="pb-2.5 mb-2 flex flex-wrap items-center justify-between gap-2 border-b border-neutral-800 text-white shrink-0">
             {/* Viewport Switcher */}
             <div className="flex items-center gap-1 bg-white/10 p-1 rounded-xl border border-white/10">
               <button
@@ -571,9 +571,9 @@ export const WizardWorkspaceStage: React.FC<WizardWorkspaceStageProps> = ({
           </svg>
 
           {/* Iframe Viewport Container (True responsive width) */}
-          <div className="flex-1 min-h-0 flex items-center justify-center relative overflow-hidden">
+          <div className="flex-1 min-h-0 flex items-stretch justify-center relative overflow-auto">
             <div
-              className={`h-full transition-all duration-300 relative rounded-xl overflow-hidden shadow-2xl border border-neutral-800 ${
+              className={`h-full mx-auto transition-all duration-300 relative rounded-xl overflow-hidden shadow-2xl border border-neutral-800 ${
                 mode === 'dark' ? 'bg-neutral-950' : 'bg-white'
               } ${getViewportWidth()}`}
               style={{

@@ -92,14 +92,6 @@ export const IntroCurtain: React.FC<IntroCurtainProps> = ({ enabled = true }) =>
           ))}
         </div>
       </div>
-
-      <button
-        type="button"
-        onClick={dismiss}
-        className="dss-intro-skip"
-      >
-        Skip intro ↗
-      </button>
     </div>
   );
 };

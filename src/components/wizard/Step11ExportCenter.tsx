@@ -597,7 +597,7 @@ export const Step11ExportCenter: React.FC<Step11ExportCenterProps> = ({ project,
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           {/* PDF Book */}
-          <div className="p-5 rounded-xl border border-neutral-200 bg-white shadow-xs flex items-start justify-between gap-4">
+          <div className="p-5 rounded-xl border border-neutral-200 bg-white shadow-xs flex flex-col sm:flex-row sm:items-start justify-between gap-4">
             <div className="space-y-1">
               <div className="flex items-center gap-2">
                 <FileText className="w-4 h-4 text-emerald-600" />
@@ -618,7 +618,7 @@ export const Step11ExportCenter: React.FC<Step11ExportCenterProps> = ({ project,
           </div>
 
           {/* PNG Board */}
-          <div className="p-5 rounded-xl border border-neutral-200 bg-white shadow-xs flex items-start justify-between gap-4">
+          <div className="p-5 rounded-xl border border-neutral-200 bg-white shadow-xs flex flex-col sm:flex-row sm:items-start justify-between gap-4">
             <div className="space-y-1">
               <div className="flex items-center gap-2">
                 <Image className="w-4 h-4 text-indigo-600" />

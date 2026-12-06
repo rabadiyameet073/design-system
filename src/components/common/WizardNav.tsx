@@ -84,8 +84,8 @@ export const WizardNav: React.FC<WizardNavProps> = ({
         />
       </div>
 
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 py-3">
-        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
+      <div className="max-w-7xl mx-auto px-3 sm:px-6 py-2.5 sm:py-3">
+        <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 sm:gap-4">
           {/* Left: Step indicator and title */}
           <div className="flex items-center gap-3 sm:gap-4">
             <div
@@ -108,8 +108,8 @@ export const WizardNav: React.FC<WizardNavProps> = ({
             </div>
           </div>
 
-          {/* Center: Quick step pill list (Desktop & Tablet) */}
-          <div className="hidden lg:flex items-center gap-1.5 overflow-x-auto py-1" role="tablist" aria-label="Wizard step selector">
+          {/* Center: Quick step pill list (Wide Desktop >= 1280px) */}
+          <div className="hidden xl:flex items-center gap-1.5 overflow-x-auto py-1" role="tablist" aria-label="Wizard step selector">
             {WIZARD_STEPS.map(step => {
               const isCurrent = step.number === currentStep;
               const isCompleted = completedSteps.includes(step.number);
@@ -140,14 +140,14 @@ export const WizardNav: React.FC<WizardNavProps> = ({
             })}
           </div>
 
-          {/* Mobile Step Selector Dropdown (Doc 04 §Responsive/mobile) */}
-          <div className="lg:hidden flex items-center gap-2 w-full sm:w-auto">
+          {/* Compact Step Selector Dropdown (< 1280px: Mobile, Tablet & Compact Laptop) */}
+          <div className="xl:hidden flex items-center gap-2 w-full md:w-auto">
             <label htmlFor="mobile-step-select" className="sr-only">Jump to step</label>
             <select
               id="mobile-step-select"
               value={currentStep}
               onChange={e => onSelectStep(Number(e.target.value))}
-              className="w-full sm:w-auto px-2.5 py-1.5 text-xs font-medium bg-neutral-100 text-neutral-800 border border-neutral-300 rounded-lg cursor-pointer focus:outline-none focus:ring-2 focus:ring-amber-500"
+              className="w-full md:w-auto px-2.5 py-1.5 text-xs font-medium bg-neutral-100 text-neutral-800 border border-neutral-300 rounded-lg cursor-pointer focus:outline-none focus:ring-2 focus:ring-amber-500"
             >
               {WIZARD_STEPS.map(s => (
                 <option key={s.number} value={s.number}>

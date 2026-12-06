@@ -53,7 +53,7 @@ export const SharedProjectPreview: React.FC<SharedProjectPreviewProps> = ({
   return (
     <div className="flex-1 flex flex-col bg-neutral-900 text-white min-h-[calc(100vh-64px)]">
       {/* Top Banner */}
-      <div className="bg-neutral-950 border-b border-neutral-800 px-6 py-4 flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+      <div className="bg-neutral-950 border-b border-neutral-800 px-4 sm:px-6 py-4 flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
         <div className="space-y-1">
           <div className="flex items-center gap-2">
             <span className="px-2.5 py-0.5 rounded-full bg-amber-500/20 text-amber-400 text-xs font-mono font-bold">
@@ -94,9 +94,9 @@ export const SharedProjectPreview: React.FC<SharedProjectPreviewProps> = ({
       </div>
 
       {/* Interactive Preview Canvas */}
-      <div className="flex-1 p-4 md:p-6 flex items-center justify-center overflow-auto bg-neutral-900/60">
+      <div className="flex-1 p-3 sm:p-4 md:p-6 flex items-center justify-center overflow-auto bg-neutral-900/60">
         <div className="h-full w-full max-w-7xl">
-          <div className="h-full min-h-[700px] rounded-2xl overflow-hidden border border-neutral-800 shadow-2xl bg-neutral-950">
+          <div className="h-full min-h-[460px] sm:min-h-[620px] lg:min-h-[700px] rounded-2xl overflow-hidden border border-neutral-800 shadow-2xl bg-neutral-950">
             <LiveWebsitePreview project={mockProject} isEmbedded={true} />
           </div>
         </div>

@@ -205,7 +205,7 @@ const Reveal: React.FC<{ children: React.ReactNode; className?: string; delay?: 
     <motion.div
       initial={{ opacity: 0, y: 16 }}
       whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, amount: 0.2 }}
+      viewport={{ once: true, amount: 'some' }}
       transition={{ duration: 0.55, delay, ease: [0.16, 1, 0.3, 1] }}
       className={className}
     >
@@ -468,7 +468,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
           className="absolute inset-x-0 bottom-0 h-20 pointer-events-none bg-gradient-to-t from-paper/75 via-paper/20 to-transparent"
         />
 
-        <div className="relative z-10 mx-auto max-w-7xl w-full px-6 py-16 lg:py-24">
+        <div className="relative z-10 mx-auto max-w-7xl w-full px-4 sm:px-6 py-12 sm:py-16 lg:py-20 xl:py-24">
           <div className="grid gap-12 lg:grid-cols-12 items-center">
             {/* Copy — Editorial E-Commerce Hero */}
             <motion.div
@@ -550,7 +550,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
 
       {/* ==================== WHAT YOU DECIDE ==================== */}
       <section className="border-b border-rule bg-paper py-10 lg:py-14">
-        <div className="mx-auto max-w-7xl px-6">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6">
           <Reveal>
             <div className="relative rounded-2xl border border-ink/10 bg-gradient-to-b from-white via-white to-stone-50/80 dark:from-[#14161c] dark:via-[#14161c] dark:to-[#101217] p-5 sm:p-6 shadow-xl shadow-ink/[0.04] backdrop-blur-md overflow-hidden">
               {/* Ambient Soft Glows */}
@@ -580,7 +580,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                   return (
                     <div
                       key={item.id}
-                      className="group relative flex items-center justify-between gap-3 p-3 rounded-xl border border-rule/70 bg-white/70 dark:bg-[#191b22]/90 hover:bg-white dark:hover:bg-[#20232d] hover:border-ink/20 hover:shadow-xs transition-all duration-200"
+                      className="group relative flex flex-wrap sm:flex-nowrap items-center justify-between gap-2.5 sm:gap-3 p-3 rounded-xl border border-rule/70 bg-white/70 dark:bg-[#191b22]/90 hover:bg-white dark:hover:bg-[#20232d] hover:border-ink/20 hover:shadow-xs transition-all duration-200"
                     >
                         {/* Left: Icon + Category + Subtitle */}
                         <div className="flex items-center gap-3 min-w-0">
@@ -645,7 +645,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
 
       {/* =========================== LIVE RENDER =========================== */}
       <section id="live-render" className="border-b border-rule scroll-mt-18">
-        <div className="mx-auto max-w-7xl px-6 py-12 lg:py-20">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 py-10 sm:py-12 lg:py-20">
           <div className="flex flex-col gap-6 sm:flex-row sm:items-start sm:justify-between">
             <Reveal>
               <p className="font-mono text-[11px] uppercase tracking-[0.22em] text-ink/75">
@@ -702,7 +702,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                 {/* Dropdown Popup Panel */}
                 {isDropdownOpen && (
                   <div
-                    className="absolute right-0 sm:right-0 left-auto mt-2 w-[calc(100vw-3rem)] max-w-sm sm:w-96 rounded-2xl bg-white/95 backdrop-blur-2xl border border-ink/10 shadow-2xl p-2.5 z-50 animate-in fade-in zoom-in-95 duration-150 text-left"
+                    className="absolute left-0 sm:left-auto sm:right-0 mt-2 w-[min(calc(100vw-2rem),24rem)] sm:w-96 rounded-2xl bg-white/95 backdrop-blur-2xl border border-ink/10 shadow-2xl p-2.5 z-50 animate-in fade-in zoom-in-95 duration-150 text-left"
                     style={{
                       boxShadow: '0 20px 40px -15px rgba(0,0,0,0.15), 0 0 1px 1px rgba(0,0,0,0.06)',
                     }}
@@ -899,13 +899,11 @@ export const LandingPage: React.FC<LandingPageProps> = ({
             </div>
           </div>
 
-          <Reveal>
-            <div className="mt-6 border border-ink/15 p-2.5 sm:p-3 bg-white/50 backdrop-blur-xs rounded-xl shadow-xs">
-              <div className="h-[620px] w-full">
-                <LiveWebsitePreview project={activeSample} initialViewport="desktop" />
-              </div>
+          <div className="mt-6 border border-ink/15 p-2 sm:p-3 bg-white/50 backdrop-blur-xs rounded-xl shadow-xs">
+            <div className="h-[460px] sm:h-[540px] lg:h-[620px] w-full">
+              <LiveWebsitePreview project={activeSample} initialViewport="desktop" />
             </div>
-          </Reveal>
+          </div>
 
           <div className="mt-4 flex flex-wrap items-center gap-x-8 gap-y-2 font-mono text-[11px] uppercase tracking-[0.12em] text-ink/75">
             <span>{activeSampleMeta}</span>
@@ -929,12 +927,12 @@ export const LandingPage: React.FC<LandingPageProps> = ({
       {/* ============================ DELIVERABLES INDEX (INFINITE AUTOMATION PROJECT INDEX STYLE) ============================ */}
       <section
         id="exports"
-        className="border-b border-rule bg-white relative py-20 lg:py-28 scroll-mt-18"
+        className="border-b border-rule bg-white relative py-16 sm:py-20 lg:py-28 scroll-mt-18"
         onMouseMove={(e) => {
           setMousePos({ x: e.clientX, y: e.clientY });
         }}
       >
-        <div className="mx-auto max-w-7xl px-6">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6">
           {/* Section Introduction: Editorial Context */}
           <div className="mb-14 lg:mb-16 max-w-3xl">
             <Reveal>
@@ -1026,8 +1024,8 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                 transition={{ type: 'spring', stiffness: 450, damping: 32 }}
                 style={{
                   position: 'fixed',
-                  left: mousePos.x + 28,
-                  top: mousePos.y - 130,
+                  left: typeof window !== 'undefined' ? Math.min(mousePos.x + 28, window.innerWidth - 384) : mousePos.x + 28,
+                  top: typeof window !== 'undefined' ? Math.max(80, Math.min(mousePos.y - 130, window.innerHeight - 320)) : mousePos.y - 130,
                   pointerEvents: 'none',
                   zIndex: 60,
                 }}

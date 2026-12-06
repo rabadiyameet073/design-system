@@ -49,7 +49,7 @@ export const DesignSystemAnatomy: React.FC<DesignSystemAnatomyProps> = ({ onStar
   // Smooth scroll to a specific pillar step when clicked or focused
   const scrollToPillar = (id: number) => {
     setActivePillar(id);
-    if (!sectionRef.current || window.innerWidth < 768) return;
+    if (!sectionRef.current || window.innerWidth < 1024) return;
     const rect = sectionRef.current.getBoundingClientRect();
     const scrollTop = window.scrollY + rect.top;
     const totalScroll = Math.max(1, sectionRef.current.offsetHeight - window.innerHeight);
@@ -138,10 +138,10 @@ export const DesignSystemAnatomy: React.FC<DesignSystemAnatomyProps> = ({ onStar
       ref={sectionRef}
       id="anatomy"
       aria-label="Four foundational pillars"
-      className="relative w-full h-auto md:h-[260vh] bg-paper text-ink border-b border-rule"
+      className="relative w-full h-auto lg:h-[260vh] bg-paper text-ink border-b border-rule"
     >
-      {/* Pinned Sticky Viewport right below Sticky Glass Navbar (64px) */}
-      <div className="relative md:sticky md:top-16 md:h-[calc(100vh-4rem)] w-full overflow-hidden bg-paper flex flex-col justify-between">
+      {/* Pinned Sticky Viewport right below Sticky Glass Navbar (64px) on >= 1024px */}
+      <div className="relative lg:sticky lg:top-16 lg:h-[calc(100dvh-4rem)] w-full overflow-x-clip lg:overflow-hidden bg-paper flex flex-col justify-between">
         {/* Ambient Warm Atmosphere Glow */}
         <motion.div
           style={{ scale: reduceMotion ? 1 : ambientGlowScale }}
@@ -149,7 +149,7 @@ export const DesignSystemAnatomy: React.FC<DesignSystemAnatomyProps> = ({ onStar
         />
 
         {/* ======================= SECTION HEADER ======================= */}
-        <div className="relative z-20 py-5 sm:py-6 lg:py-7 px-6 flex flex-col items-center text-center max-w-4xl mx-auto shrink-0">
+        <div className="relative z-20 py-5 lg:py-4 xl:py-6 px-4 sm:px-6 flex flex-col items-center text-center max-w-4xl mx-auto shrink-0">
           <div className="font-mono text-[11px] font-bold uppercase tracking-[0.18em] text-clay mb-1.5">
             End-to-End Design Workflow
           </div>
@@ -174,7 +174,7 @@ export const DesignSystemAnatomy: React.FC<DesignSystemAnatomyProps> = ({ onStar
           </p>
 
           {/* Compact 1-4 Scroll Step Progress Rail */}
-          <div className="mt-3 hidden md:flex items-center gap-1.5" role="tablist" aria-label="Pillar steps">
+          <div className="mt-2.5 hidden lg:flex items-center gap-1.5" role="tablist" aria-label="Pillar steps">
             {pillars.map((p) => {
               const active = activePillar === p.id;
               return (
@@ -440,7 +440,11 @@ export const DesignSystemAnatomy: React.FC<DesignSystemAnatomyProps> = ({ onStar
                             Synced Output
                           </span>
                         </div>
-                        <div className="p-4 overflow-x-auto text-emerald-300 text-[11px] leading-relaxed">
+                        <div
+                          tabIndex={0}
+                          aria-label="theme.css generated token snippet"
+                          className="p-4 overflow-x-auto text-emerald-300 text-[11px] leading-relaxed focus:outline-none"
+                        >
                           <pre>
                             <code>{`@theme {
   --color-brand-primary: var(--color-clay);

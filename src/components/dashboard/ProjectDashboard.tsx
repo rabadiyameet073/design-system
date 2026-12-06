@@ -220,9 +220,9 @@ export const ProjectDashboard: React.FC<ProjectDashboardProps> = ({
   }, [projects, searchQuery, sortBy]);
 
   return (
-    <div className="max-w-6xl mx-auto px-6 py-10">
+    <div className="max-w-6xl mx-auto px-4 sm:px-6 py-6 sm:py-10">
       {/* Header bar */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-8">
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6 sm:mb-8">
         <div>
           <div className="flex items-center gap-2.5 mb-1">
             <img src="/icon.png" alt="D" className="w-6 h-6 rounded-md object-contain drop-shadow-2xs" />
@@ -235,7 +235,7 @@ export const ProjectDashboard: React.FC<ProjectDashboardProps> = ({
           </p>
         </div>
 
-        <div className="flex items-center gap-3">
+        <div className="flex flex-wrap items-center gap-2.5 sm:gap-3">
           <label className="flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium rounded-lg border border-neutral-200 bg-white hover:bg-neutral-50 text-neutral-700 cursor-pointer transition-colors shadow-xs">
             <Upload className="w-3.5 h-3.5" />
             <span>Import JSON</span>
@@ -518,15 +518,15 @@ export const ProjectDashboard: React.FC<ProjectDashboardProps> = ({
             const isCompleted = p.currentStep >= 11;
 
             return (
-              <div key={p.id} className="p-4 flex items-center justify-between gap-4 hover:bg-neutral-50/60 transition-colors">
+              <div key={p.id} className="p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4 hover:bg-neutral-50/60 transition-colors">
                 <div className="flex items-center gap-3 min-w-0">
                   <div
                     className="w-8 h-8 rounded-lg shrink-0 border border-black/10 flex items-center justify-center shadow-2xs"
                     style={{ backgroundColor: p.colorPalette.primary }}
                   />
-                  <div className="truncate">
+                  <div className="min-w-0">
                     <h3 className="font-bold text-xs text-neutral-900 truncate">{p.name}</h3>
-                    <div className="flex items-center gap-2 text-[11px] text-neutral-500">
+                    <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[11px] text-neutral-500">
                       <span>{p.websiteType.category}</span>
                       <span>·</span>
                       <span>{p.visualDirection.name}</span>
@@ -580,7 +580,7 @@ export const ProjectDashboard: React.FC<ProjectDashboardProps> = ({
       {importReport.isOpen && (
         <div className="fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-center justify-center p-4">
           <div className="bg-white rounded-2xl border border-neutral-200 p-6 max-w-md w-full shadow-2xl space-y-4">
-            <div className="flex items-center gap-3">
+            <div className="flex flex-wrap items-center gap-2.5 sm:gap-3">
               <div className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 ${
                 importReport.success ? 'bg-emerald-100 text-emerald-700' : 'bg-rose-100 text-rose-700'
               }`}>

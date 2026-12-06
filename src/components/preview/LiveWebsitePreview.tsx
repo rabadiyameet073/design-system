@@ -100,9 +100,9 @@ export const LiveWebsitePreview: React.FC<LiveWebsitePreviewProps> = ({
   const getViewportWidth = () => {
     switch (viewport) {
       case 'mobile':
-        return 'w-[375px]';
+        return 'w-[375px] max-w-full shrink-0';
       case 'tablet':
-        return 'w-[768px]';
+        return 'w-[768px] shrink-0';
       case 'desktop':
       default:
         return 'w-full';
@@ -112,12 +112,12 @@ export const LiveWebsitePreview: React.FC<LiveWebsitePreviewProps> = ({
   return (
     <div
       className={`flex flex-col bg-neutral-900 border border-neutral-800 rounded-2xl overflow-hidden shadow-2xl transition-all ${
-        isFullscreen ? 'fixed inset-4 z-50' : 'w-full h-full min-h-[500px]'
+        isFullscreen ? 'fixed inset-2 sm:inset-4 z-50' : 'w-full h-full min-h-[380px] sm:min-h-[480px]'
       }`}
     >
       {/* Top Preview Controls Toolbar */}
       {!isEmbedded && (
-        <div className="px-4 py-2.5 bg-neutral-950 border-b border-neutral-800 flex items-center justify-between gap-3 text-xs shrink-0 min-w-0">
+        <div className="px-3 sm:px-4 py-2.5 bg-neutral-950 border-b border-neutral-800 flex flex-wrap items-center justify-between gap-2 sm:gap-3 text-xs shrink-0 min-w-0">
           <div className="flex items-center gap-2 min-w-0 flex-1">
             <span className="font-semibold text-neutral-200 truncate">
               {project.business?.name || project.name || project.websiteType?.name}
@@ -220,9 +220,9 @@ export const LiveWebsitePreview: React.FC<LiveWebsitePreviewProps> = ({
       )}
 
       {/* Frame Container */}
-      <div className="flex-1 min-h-0 bg-neutral-950/80 flex items-center justify-center p-2 relative overflow-hidden">
+      <div className="flex-1 min-h-0 bg-neutral-950/80 flex items-stretch justify-center p-2 relative overflow-auto">
         <div
-          className={`h-full transition-all duration-300 relative rounded-xl overflow-hidden shadow-2xl border border-neutral-800 ${
+          className={`h-full mx-auto transition-all duration-300 relative rounded-xl overflow-hidden shadow-2xl border border-neutral-800 ${
             themeMode === 'dark' ? 'bg-neutral-950' : 'bg-white'
           } ${getViewportWidth()}`}
         >

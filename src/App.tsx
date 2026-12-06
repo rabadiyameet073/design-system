@@ -832,7 +832,11 @@ function MainStudio() {
   };
 
   return (
-    <div className="min-h-screen bg-neutral-50 text-neutral-900 flex flex-col font-sans">
+    <div
+      className={`${
+        view === 'wizard' ? 'min-h-screen lg:h-dvh lg:overflow-hidden' : 'min-h-screen'
+      } bg-neutral-50 text-neutral-900 flex flex-col font-sans`}
+    >
       <IntroCurtain enabled={view === 'landing'} />
 
       {/* Accessible Skip Link (WCAG 2.2 SC 2.4.1) */}
@@ -855,7 +859,7 @@ function MainStudio() {
       />
 
       {/* Main Content Area Landmark (WCAG 2.2 SC 1.3.1 & 2.4.1) */}
-      <main id="main-content" tabIndex={-1} className="flex-1 flex flex-col focus:outline-none" role="main">
+      <main id="main-content" tabIndex={-1} className="flex-1 flex flex-col min-h-0 focus:outline-none" role="main">
         {/* Main Content Areas with Suspense Code-Splitting */}
         <Suspense fallback={<StepLoader label="Loading view..." />}>
           {view === 'landing' && (
@@ -919,7 +923,7 @@ function MainStudio() {
         </Suspense>
 
         {view === 'wizard' && (
-          <div className="flex-1 flex flex-col">
+          <div className="flex-1 flex flex-col min-h-0">
             <WizardNav
               currentStep={activeProject.currentStep}
               completedSteps={activeProject.completedSteps || [1]}
