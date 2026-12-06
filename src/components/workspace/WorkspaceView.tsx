@@ -29,6 +29,7 @@ import {
   getResolvedProjectTypography
 } from '../../utils/exportGenerators';
 import { exportTailwind4, exportCssVars } from '../../utils/tokenExporters';
+import { normalizeStoredProject } from '../../utils/storage';
 
 interface WorkspaceViewProps {
   project: DesignProject;
@@ -44,15 +45,17 @@ export const WorkspaceView: React.FC<WorkspaceViewProps> = ({
   const [activeTab, setActiveTab] = useState<'overview' | 'components' | 'tokens' | 'docs'>('overview');
   const [copiedSnippet, setCopiedSnippet] = useState<string | null>(null);
 
+  const safeProject = React.useMemo(() => normalizeStoredProject(project), [project]);
+
   const handleCopySnippet = (key: string, text: string) => {
     navigator.clipboard.writeText(text);
     setCopiedSnippet(key);
     setTimeout(() => setCopiedSnippet(null), 2000);
   };
 
-  const tokens = project.tokens;
-  const resolvedColors = getResolvedProjectColors(project);
-  const resolvedTypography = getResolvedProjectTypography(project);
+  const tokens = safeProject.tokens;
+  const resolvedColors = getResolvedProjectColors(safeProject);
+  const resolvedTypography = getResolvedProjectTypography(safeProject);
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 py-6 sm:py-8">
@@ -60,14 +63,14 @@ export const WorkspaceView: React.FC<WorkspaceViewProps> = ({
       <div className="bg-white border border-neutral-200 rounded-xl p-4 sm:p-6 mb-6 sm:mb-8 shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-4 sm:gap-6">
         <div>
           <div className="flex items-center gap-2 text-xs text-neutral-500 mb-1">
-            <span>{project.websiteType.name}</span>
+            <span>{safeProject.websiteType?.name || 'Website'}</span>
             <span aria-hidden="true">·</span>
-            <span>{project.visualDirection.name}</span>
+            <span>{safeProject.visualDirection?.name || 'Editorial'}</span>
             <span aria-hidden="true">·</span>
-            <span>Last updated {new Date(project.updatedAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</span>
+            <span>Last updated {new Date(safeProject.updatedAt || Date.now()).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</span>
           </div>
           <h1 className="text-2xl font-bold tracking-tight text-neutral-900 mb-1">
-            {project.name} Workspace
+            {safeProject.name} Workspace
           </h1>
           <p className="text-xs text-neutral-600 max-w-xl">
             Inspect your design choices, test rendered components, or jump straight to any section to make quick adjustments.
@@ -77,14 +80,14 @@ export const WorkspaceView: React.FC<WorkspaceViewProps> = ({
         {/* Quick Export Actions */}
         <div className="flex flex-wrap items-center gap-2 shrink-0">
           <button
-            onClick={() => generateDesignSystemPdf(project)}
+            onClick={() => generateDesignSystemPdf(safeProject)}
             className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-neutral-300 text-xs font-medium text-neutral-700 hover:bg-neutral-50 transition-colors shadow-2xs cursor-pointer"
           >
             <Download className="w-3.5 h-3.5" />
             <span>PDF Specs</span>
           </button>
           <button
-            onClick={() => downloadVisualBoardPng(project)}
+            onClick={() => downloadVisualBoardPng(safeProject)}
             className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-neutral-300 text-xs font-medium text-neutral-700 hover:bg-neutral-50 transition-colors shadow-2xs cursor-pointer"
           >
             <Download className="w-3.5 h-3.5" />
@@ -166,7 +169,7 @@ export const WorkspaceView: React.FC<WorkspaceViewProps> = ({
               </div>
 
               <h3 className="font-bold text-sm text-neutral-900 mb-1">{resolvedColors.name}</h3>
-              <p className="text-xs text-neutral-500 mb-4">{project.colorPalette.family}</p>
+              <p className="text-xs text-neutral-500 mb-4">{safeProject.colorPalette?.family || 'Custom'}</p>
 
               <div className="flex items-center gap-1.5 p-2 rounded-lg bg-neutral-50 border border-neutral-100">
                 <div className="w-7 h-7 rounded" style={{ backgroundColor: resolvedColors.primary }} title="Primary" />
@@ -208,7 +211,7 @@ export const WorkspaceView: React.FC<WorkspaceViewProps> = ({
             </div>
 
             <div className="pt-3 mt-4 border-t border-neutral-100 text-[11px] text-neutral-500">
-              Modular scale ratio: <strong className="text-neutral-800">{tokens.typography?.scaleRatio || project.typography.scaleRatio}</strong>
+              Modular scale ratio: <strong className="text-neutral-800">{tokens?.typography?.scaleRatio || safeProject.typography?.scaleRatio || 1.25}</strong>
             </div>
           </div>
 
@@ -230,15 +233,15 @@ export const WorkspaceView: React.FC<WorkspaceViewProps> = ({
               </div>
 
               <h3 className="font-bold text-sm text-neutral-900 mb-1">
-                {project.layout.density.toUpperCase()} Spacing Rhythm
+                {(safeProject.layout?.density || 'balanced').toUpperCase()} Spacing Rhythm
               </h3>
               <p className="text-xs text-neutral-500 mb-3">
-                Radius scale: <strong>{project.layout.radius}</strong> · Frame: <strong>{project.layout.containerWidth}</strong>
+                Radius scale: <strong>{safeProject.layout?.radius || 'rounded'}</strong> · Frame: <strong>{safeProject.layout?.containerWidth || 'standard'}</strong>
               </p>
             </div>
 
             <div className="pt-3 mt-4 border-t border-neutral-100 text-[11px] text-neutral-500">
-              Elevation: <strong className="text-neutral-800">{project.layout.cardElevation}</strong>
+              Elevation: <strong className="text-neutral-800">{safeProject.layout?.cardElevation || 'subtle-border'}</strong>
             </div>
           </div>
 
@@ -260,15 +263,15 @@ export const WorkspaceView: React.FC<WorkspaceViewProps> = ({
               </div>
 
               <h3 className="font-bold text-sm text-neutral-900 mb-1">
-                {project.components.enabledComponents.length} Active Modules
+                {(safeProject.components?.enabledComponents || []).length} Active Modules
               </h3>
               <p className="text-xs text-neutral-500 mb-3">
-                Buttons styled as <strong>{project.components.buttonStyle}</strong> with {project.components.buttonSize} padding.
+                Buttons styled as <strong>{safeProject.components?.buttonStyle || 'solid'}</strong> with {safeProject.components?.buttonSize || 'default'} padding.
               </p>
             </div>
 
             <div className="pt-3 mt-4 border-t border-neutral-100 text-[11px] text-neutral-500">
-              Includes: {project.components.enabledComponents.slice(0, 3).join(', ')}...
+              Includes: {(safeProject.components?.enabledComponents || []).slice(0, 3).join(', ')}...
             </div>
           </div>
 
@@ -293,7 +296,7 @@ export const WorkspaceView: React.FC<WorkspaceViewProps> = ({
                 Physics Spring Animations
               </h3>
               <p className="text-xs text-neutral-500 mb-3">
-                Style: <strong>{project.imagery.style}</strong> with {project.imagery.treatment} filter treatment.
+                Style: <strong>{safeProject.imagery?.style || 'photography'}</strong> with {safeProject.imagery?.treatment || 'clean'} filter treatment.
               </p>
             </div>
 
@@ -321,7 +324,7 @@ export const WorkspaceView: React.FC<WorkspaceViewProps> = ({
 
               <h3 className="font-bold text-sm text-neutral-900 mb-1">WCAG 2.2 AA Compliant</h3>
               <p className="text-xs text-neutral-500 mb-3">
-                Default theme: <strong>{project.accessibility.defaultTheme}</strong> with focus outlines.
+                Default theme: <strong>{safeProject.accessibility?.defaultTheme || 'light'}</strong> with focus outlines.
               </p>
             </div>
 
@@ -335,7 +338,7 @@ export const WorkspaceView: React.FC<WorkspaceViewProps> = ({
       {/* Tab 2: Rendered Website Preview */}
       {activeTab === 'components' && (
         <div className="h-[480px] sm:h-[620px] lg:h-[720px] w-full">
-          <LiveWebsitePreview project={project} initialViewport="desktop" />
+          <LiveWebsitePreview project={safeProject} initialViewport="desktop" />
         </div>
       )}
 
@@ -348,9 +351,9 @@ export const WorkspaceView: React.FC<WorkspaceViewProps> = ({
           <pre className="bg-neutral-900 text-neutral-200 p-4 rounded-lg font-mono text-xs overflow-x-auto max-h-[500px]">
             {JSON.stringify(
               {
-                project: project.name,
-                category: project.websiteType.category,
-                tokens: project.tokens
+                project: safeProject.name,
+                category: safeProject.websiteType?.category,
+                tokens
               },
               null,
               2
@@ -365,7 +368,7 @@ export const WorkspaceView: React.FC<WorkspaceViewProps> = ({
           <div className="p-6 rounded-2xl bg-white border border-neutral-200 shadow-xs space-y-4">
             <div>
               <h2 className="text-lg font-bold text-neutral-900">
-                {project.name} Design System Usage Guide
+                {safeProject.name} Design System Usage Guide
               </h2>
               <p className="text-xs text-neutral-500">
                 Auto-generated implementation principles and code integration contracts for your team.
@@ -389,7 +392,7 @@ export const WorkspaceView: React.FC<WorkspaceViewProps> = ({
                   2. Typographic Hierarchy
                 </h4>
                 <p className="text-xs text-neutral-600 leading-relaxed">
-                  Headings use <strong>{tokens.typography.roles.heading?.family}</strong> with fluid clamp sizing. Body prose uses <strong>{tokens.typography.roles.body?.family}</strong> at a 1.6 line-height ratio. Monospaced elements and counters use <strong>{tokens.typography.roles.mono?.family}</strong> with tabular-nums enabled.
+                  Headings use <strong>{tokens?.typography?.roles?.heading?.family || resolvedTypography.headingFont}</strong> with fluid clamp sizing. Body prose uses <strong>{tokens?.typography?.roles?.body?.family || resolvedTypography.bodyFont}</strong> at a 1.6 line-height ratio. Monospaced elements and counters use <strong>{tokens?.typography?.roles?.mono?.family || resolvedTypography.monoFont}</strong> with tabular-nums enabled.
                 </p>
               </div>
 
@@ -399,7 +402,7 @@ export const WorkspaceView: React.FC<WorkspaceViewProps> = ({
                   3. Spacing Rhythm & Radius
                 </h4>
                 <p className="text-xs text-neutral-600 leading-relaxed">
-                  Base spacing baseline is 4px / 8px grid. Cards and interactive modules apply a <strong>{project.layout.radius}</strong> corner radius with subtle 1px border elevation to preserve spatial clarity on both light and dark backgrounds.
+                  Base spacing baseline is 4px / 8px grid. Cards and interactive modules apply a <strong>{safeProject.layout?.radius || 'rounded'}</strong> corner radius with subtle 1px border elevation to preserve spatial clarity on both light and dark backgrounds.
                 </p>
               </div>
 

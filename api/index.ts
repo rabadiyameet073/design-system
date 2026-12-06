@@ -17,9 +17,9 @@ import {
   escapeHtml,
   SESSION_COOKIE_NAME,
   OAUTH_STATE_COOKIE_NAME
-} from './session';
-import { generateInitialsAvatar } from '../src/utils/avatar';
-import { projectStore, checkSharedRateLimit } from './projectStore';
+} from './session.js';
+import { generateInitialsAvatar } from '../src/utils/avatar.js';
+import { projectStore, checkSharedRateLimit } from './projectStore.js';
 
 export type UserSession = SessionUser;
 
@@ -235,23 +235,34 @@ router.get('/fonts', async (_req, res) => {
 
 // OAuth Client Configuration (Clean, no hardcoded fallbacks per S11)
 router.get('/auth/config', (req, res) => {
-  const clientId = process.env.OAUTH_CLIENT_ID || process.env.VITE_GOOGLE_CLIENT_ID || '';
-  const redirectUri = getRedirectUri(req);
-  const targetOrigin = getTargetOrigin(req);
+  try {
+    const clientId = process.env.OAUTH_CLIENT_ID || process.env.VITE_GOOGLE_CLIENT_ID || '';
+    const redirectUri = getRedirectUri(req);
+    const targetOrigin = getTargetOrigin(req);
 
-  res.json({
-    isConfigured: !!clientId,
-    clientId,
-    redirectUri,
-    authorizedOrigins: [
-      'http://localhost:3000',
-      'http://127.0.0.1:3000',
-      targetOrigin
-    ],
-    authorizedRedirectUris: [
-      `${redirectUri}`
-    ]
-  });
+    res.json({
+      isConfigured: !!clientId,
+      clientId,
+      redirectUri,
+      authorizedOrigins: [
+        'http://localhost:3000',
+        'http://127.0.0.1:3000',
+        targetOrigin
+      ],
+      authorizedRedirectUris: [
+        `${redirectUri}`
+      ]
+    });
+  } catch (err) {
+    console.error('Error in /auth/config:', err);
+    res.json({
+      isConfigured: false,
+      clientId: '',
+      redirectUri: '',
+      authorizedOrigins: [],
+      authorizedRedirectUris: []
+    });
+  }
 });
 
 // OAuth 2.0 URL Generator with CSRF state & PKCE per S5
@@ -334,17 +345,22 @@ function getAuthenticatedUser(req: express.Request): SessionUser | null {
 
 // Per-User Current Session Endpoint (Stateless, signed cookie verified per S2)
 router.get('/auth/me', async (req, res) => {
-  const user = getAuthenticatedUser(req);
-  if (!user) {
-    return res.json({ authenticated: false, user: null, projectsCount: 0 });
-  }
+  try {
+    const user = getAuthenticatedUser(req);
+    if (!user) {
+      return res.json({ authenticated: false, user: null, projectsCount: 0 });
+    }
 
-  const projects = await projectStore.read(user.id);
-  res.json({
-    authenticated: true,
-    user,
-    projectsCount: projects.length
-  });
+    const projects = await projectStore.read(user.id).catch(() => []);
+    res.json({
+      authenticated: true,
+      user,
+      projectsCount: Array.isArray(projects) ? projects.length : 0
+    });
+  } catch (err) {
+    console.error('Error in /auth/me:', err);
+    res.json({ authenticated: false, user: null, projectsCount: 0 });
+  }
 });
 
 // Server-side Google ID Token Verification per S4
@@ -955,5 +971,12 @@ app.use('/api', (_req, res) => {
 app.use('/', router);
 app.get('/auth/callback', handleOAuthCallback);
 app.get('/auth/callback/', handleOAuthCallback);
+
+app.use((err: any, _req: express.Request, res: express.Response, _next: express.NextFunction) => {
+  console.error('Unhandled API error:', err);
+  if (!res.headersSent) {
+    res.status(500).json({ error: 'Internal server error' });
+  }
+});
 
 export default app;

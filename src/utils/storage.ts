@@ -7,6 +7,60 @@ import { logger } from './logger';
 const STORAGE_KEY_PROJECTS = 'dss_projects_v1';
 const STORAGE_KEY_ACTIVE_ID = 'dss_active_project_id_v1';
 
+/**
+ * Hydrates legacy or partial project objects (e.g., from older localStorage schemas
+ * or cloud sync payloads) so `tokens` and nested sections are always populated.
+ */
+export function normalizeStoredProject(raw: any): DesignProject {
+  if (!raw || typeof raw !== 'object') {
+    return createNewProject('My New Website', 'ecommerce');
+  }
+
+  const genreId = raw.tokens?.meta?.genreId || raw.websiteType?.id || 'ecommerce';
+  const fallback = createNewProject(raw.name || raw.business?.name || 'My New Website', genreId);
+
+  let resolvedTokens = fallback.tokens;
+  if (raw.tokens && typeof raw.tokens === 'object') {
+    try {
+      resolvedTokens = migrateTokens(raw.tokens);
+    } catch {
+      resolvedTokens = fallback.tokens;
+    }
+  }
+
+  return {
+    ...fallback,
+    ...raw,
+    schemaVersion: 1,
+    id: typeof raw.id === 'string' && raw.id.trim() ? raw.id : fallback.id,
+    name: typeof raw.name === 'string' && raw.name.trim() ? raw.name : fallback.name,
+    currentStep: typeof raw.currentStep === 'number' ? raw.currentStep : fallback.currentStep,
+    completedSteps: Array.isArray(raw.completedSteps) ? raw.completedSteps : fallback.completedSteps,
+    websiteType: { ...fallback.websiteType, ...(raw.websiteType || {}) },
+    business: { ...fallback.business, ...(raw.business || {}) },
+    brandPersonality: { ...fallback.brandPersonality, ...(raw.brandPersonality || {}) },
+    visualDirection: { ...fallback.visualDirection, ...(raw.visualDirection || {}) },
+    colorPalette: {
+      ...fallback.colorPalette,
+      ...(raw.colorPalette || {}),
+      shades: { ...fallback.colorPalette.shades, ...(raw.colorPalette?.shades || {}) }
+    },
+    typography: { ...fallback.typography, ...(raw.typography || {}) },
+    imagery: { ...fallback.imagery, ...(raw.imagery || {}) },
+    layout: { ...fallback.layout, ...(raw.layout || {}) },
+    components: {
+      ...fallback.components,
+      ...(raw.components || {}),
+      enabledComponents: Array.isArray(raw.components?.enabledComponents)
+        ? raw.components.enabledComponents
+        : fallback.components.enabledComponents
+    },
+    responsive: { ...fallback.responsive, ...(raw.responsive || {}) },
+    accessibility: { ...fallback.accessibility, ...(raw.accessibility || {}) },
+    tokens: resolvedTokens
+  };
+}
+
 export function getStoredProjects(): DesignProject[] {
   try {
     const raw = localStorage.getItem(STORAGE_KEY_PROJECTS);
@@ -18,7 +72,7 @@ export function getStoredProjects(): DesignProject[] {
     }
     const parsed = JSON.parse(raw);
     if (Array.isArray(parsed) && parsed.length > 0) {
-      return parsed;
+      return parsed.map(item => normalizeStoredProject(item));
     }
     return [SAMPLE_PROJECT_CERAMICS];
   } catch (e) {

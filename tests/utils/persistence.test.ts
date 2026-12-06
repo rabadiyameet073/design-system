@@ -1,6 +1,7 @@
 import { describe, it, expect, afterAll } from 'vitest';
 import { projectStore } from '../../api/projectStore';
 import { mergeProjectsByRecency } from '../../src/services/projectSync';
+import { normalizeStoredProject } from '../../src/utils/storage';
 
 const TEST_USER = `test_user_${process.pid}`;
 
@@ -50,5 +51,27 @@ describe('mergeProjectsByRecency', () => {
     expect(merged.find(p => p.id === 'b')?.name).toBe('new local');
     expect(merged.find(p => p.id === 'c')?.name).toBe('remote only');
     expect(merged[0].id).toBe('b');
+  });
+});
+
+describe('normalizeStoredProject', () => {
+  it('hydrates missing tokens and typography on legacy project records', () => {
+    const legacyProject = {
+      id: 'legacy_1',
+      name: 'Legacy Brand',
+      currentStep: 4,
+      colorPalette: { primary: '#2563EB' },
+      typography: { scaleRatio: 1.333 }
+    };
+
+    const normalized = normalizeStoredProject(legacyProject);
+
+    expect(normalized.id).toBe('legacy_1');
+    expect(normalized.name).toBe('Legacy Brand');
+    expect(normalized.tokens).toBeDefined();
+    expect(normalized.tokens.typography).toBeDefined();
+    expect(normalized.tokens.typography.roles.heading?.family).toBeTruthy();
+    expect(normalized.tokens.color.semantic.light).toBeDefined();
+    expect(normalized.websiteType?.name).toBeTruthy();
   });
 });

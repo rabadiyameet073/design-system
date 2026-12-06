@@ -19,9 +19,16 @@ export interface OAuthStatePayload {
 
 const SESSION_COOKIE_NAME = 'dss_session';
 const OAUTH_STATE_COOKIE_NAME = 'dss_oauth_state';
+const IS_SERVERLESS = Boolean(
+  process.env.VERCEL ||
+  process.env.VERCEL_ENV ||
+  process.env.VERCEL_URL ||
+  process.env.NOW_REGION ||
+  process.env.AWS_LAMBDA_FUNCTION_NAME
+);
 const RAW_SESSION_SECRET = process.env.SESSION_SECRET?.trim();
 if (process.env.NODE_ENV === 'production' && !RAW_SESSION_SECRET) {
-  if (!process.env.VERCEL) {
+  if (!IS_SERVERLESS) {
     throw new Error('SESSION_SECRET environment variable must be set in production.');
   }
   console.error('[DesignSystemStudio] SECURITY WARNING: SESSION_SECRET is not set in Vercel environment variables.');

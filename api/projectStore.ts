@@ -17,7 +17,15 @@ export interface ProjectStore {
   remove(userId: string): Promise<void>;
 }
 
-const DATA_DIR = process.env.VERCEL
+const IS_SERVERLESS = Boolean(
+  process.env.VERCEL ||
+  process.env.VERCEL_ENV ||
+  process.env.VERCEL_URL ||
+  process.env.NOW_REGION ||
+  process.env.AWS_LAMBDA_FUNCTION_NAME
+);
+
+const DATA_DIR = IS_SERVERLESS
   ? path.resolve(os.tmpdir(), 'dss-data', 'users')
   : path.resolve(process.cwd(), '.data', 'users');
 
@@ -130,7 +138,7 @@ function projectKey(userId: string): string {
 function resolveStore(): ProjectStore {
   if (getRedisConfig()) return restStore;
   if (process.env.NODE_ENV === 'production') {
-    if (process.env.VERCEL) {
+    if (IS_SERVERLESS) {
       console.warn(
         '[DesignSystemStudio] Notice: UPSTASH_REDIS_REST_URL is not configured in Vercel environment variables. Using temporary storage. For multi-region persistent sync, configure Upstash Redis in your Vercel project settings.'
       );

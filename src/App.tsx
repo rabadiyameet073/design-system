@@ -67,7 +67,8 @@ import {
   getStoredProjects,
   saveProject,
   getActiveProjectId,
-  setActiveProjectId
+  setActiveProjectId,
+  normalizeStoredProject
 } from './utils/storage';
 import { createNewProject, SAMPLE_PROJECT_CERAMICS } from './data/sampleProjects';
 import { mergeTokens, MAX_HISTORY } from './tokens/tokenMerge';
@@ -249,7 +250,8 @@ function MainStudio() {
           setProjects(prev => {
             const map = new Map<string, DesignProject>();
             prev.forEach(p => map.set(p.id, p));
-            cloudProjects.forEach(cp => {
+            cloudProjects.forEach(rawCp => {
+              const cp = normalizeStoredProject(rawCp);
               const local = map.get(cp.id);
               if (!local || (cp.updatedAt || 0) > (local.updatedAt || 0)) {
                 map.set(cp.id, cp);
