@@ -2,6 +2,9 @@ import { describe, it, expect, afterAll } from 'vitest';
 import { projectStore } from '../../api/projectStore';
 import { mergeProjectsByRecency } from '../../src/services/projectSync';
 import { normalizeStoredProject } from '../../src/utils/storage';
+import { getResolvedProjectColors, getResolvedProjectTypography } from '../../src/utils/exportGenerators';
+import { createNewProject } from '../../src/data/sampleProjects';
+import { GENRE_CONFIGS } from '../../src/preview/genres';
 
 const TEST_USER = `test_user_${process.pid}`;
 
@@ -73,5 +76,35 @@ describe('normalizeStoredProject', () => {
     expect(normalized.tokens.typography.roles.heading?.family).toBeTruthy();
     expect(normalized.tokens.color.semantic.light).toBeDefined();
     expect(normalized.websiteType?.name).toBeTruthy();
+  });
+});
+
+describe('resolved preset names match active tokens', () => {
+  it('derives accurate color and typography labels when tokens override default presets', () => {
+    const proj = createNewProject('Maison Élan', 'ecommerce');
+    const fashionDefaults = GENRE_CONFIGS['fashion-store'].defaults!;
+
+    proj.websiteType = {
+      ...proj.websiteType,
+      id: 'fashion-store',
+      name: 'Luxury Fashion & Apparel'
+    };
+    proj.tokens = {
+      ...proj.tokens,
+      ...fashionDefaults,
+      meta: {
+        ...proj.tokens.meta,
+        genreId: 'fashion-store'
+      }
+    };
+
+    const resolvedColors = getResolvedProjectColors(proj);
+    const resolvedTypography = getResolvedProjectTypography(proj);
+
+    expect(resolvedColors.name).toBe('Luxury Fashion & Apparel Palette');
+    expect(resolvedColors.family).toBe('OKLCH Token Scale');
+    expect(resolvedTypography.name).toBe('Playfair Display + DM Sans');
+    expect(resolvedTypography.displayFont).toBe('Playfair Display');
+    expect(resolvedTypography.bodyFont).toBe('DM Sans');
   });
 });

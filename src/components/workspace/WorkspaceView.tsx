@@ -58,18 +58,18 @@ export const WorkspaceView: React.FC<WorkspaceViewProps> = ({
   const resolvedTypography = getResolvedProjectTypography(safeProject);
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 py-6 sm:py-8">
+    <div className="w-full max-w-7xl mx-auto px-4 sm:px-6 py-6 sm:py-8 min-w-0 overflow-x-hidden">
       {/* Workspace Banner */}
-      <div className="bg-white border border-neutral-200 rounded-xl p-4 sm:p-6 mb-6 sm:mb-8 shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-4 sm:gap-6">
-        <div>
-          <div className="flex items-center gap-2 text-xs text-neutral-500 mb-1">
-            <span>{safeProject.websiteType?.name || 'Website'}</span>
+      <div className="bg-white border border-neutral-200 rounded-xl p-4 sm:p-6 mb-6 sm:mb-8 shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-4 sm:gap-6 min-w-0">
+        <div className="min-w-0 flex-1">
+          <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-neutral-500 mb-1 min-w-0">
+            <span className="truncate max-w-full">{safeProject.websiteType?.name || 'Website'}</span>
             <span aria-hidden="true">·</span>
-            <span>{safeProject.visualDirection?.name || 'Editorial'}</span>
+            <span className="truncate max-w-full">{safeProject.visualDirection?.name || 'Editorial'}</span>
             <span aria-hidden="true">·</span>
-            <span>Last updated {new Date(safeProject.updatedAt || Date.now()).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</span>
+            <span className="whitespace-nowrap">Last updated {new Date(safeProject.updatedAt || Date.now()).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</span>
           </div>
-          <h1 className="text-2xl font-bold tracking-tight text-neutral-900 mb-1">
+          <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-neutral-900 mb-1 break-words">
             {safeProject.name} Workspace
           </h1>
           <p className="text-xs text-neutral-600 max-w-xl">
@@ -104,10 +104,10 @@ export const WorkspaceView: React.FC<WorkspaceViewProps> = ({
       </div>
 
       {/* Tabs Row */}
-      <div className="flex items-center gap-6 border-b border-neutral-200 mb-6 overflow-x-auto">
+      <div className="flex items-center gap-3 sm:gap-6 border-b border-neutral-200 mb-6 overflow-x-auto max-w-full scrollbar-none">
         <button
           onClick={() => setActiveTab('overview')}
-          className={`pb-3 text-xs font-semibold px-2 transition-colors relative cursor-pointer ${
+          className={`pb-3 text-xs font-semibold px-2 transition-colors relative cursor-pointer shrink-0 whitespace-nowrap ${
             activeTab === 'overview'
               ? 'text-neutral-900 border-b-2 border-neutral-900'
               : 'text-neutral-500 hover:text-neutral-800'
@@ -117,7 +117,7 @@ export const WorkspaceView: React.FC<WorkspaceViewProps> = ({
         </button>
         <button
           onClick={() => setActiveTab('components')}
-          className={`pb-3 text-xs font-semibold px-2 transition-colors relative cursor-pointer ${
+          className={`pb-3 text-xs font-semibold px-2 transition-colors relative cursor-pointer shrink-0 whitespace-nowrap ${
             activeTab === 'components'
               ? 'text-neutral-900 border-b-2 border-neutral-900'
               : 'text-neutral-500 hover:text-neutral-800'
@@ -127,7 +127,7 @@ export const WorkspaceView: React.FC<WorkspaceViewProps> = ({
         </button>
         <button
           onClick={() => setActiveTab('tokens')}
-          className={`pb-3 text-xs font-semibold px-2 transition-colors relative cursor-pointer ${
+          className={`pb-3 text-xs font-semibold px-2 transition-colors relative cursor-pointer shrink-0 whitespace-nowrap ${
             activeTab === 'tokens'
               ? 'text-neutral-900 border-b-2 border-neutral-900'
               : 'text-neutral-500 hover:text-neutral-800'
@@ -137,7 +137,7 @@ export const WorkspaceView: React.FC<WorkspaceViewProps> = ({
         </button>
         <button
           onClick={() => setActiveTab('docs')}
-          className={`pb-3 text-xs font-semibold px-2 transition-colors relative cursor-pointer flex items-center gap-1.5 ${
+          className={`pb-3 text-xs font-semibold px-2 transition-colors relative cursor-pointer flex items-center gap-1.5 shrink-0 whitespace-nowrap ${
             activeTab === 'docs'
               ? 'text-neutral-900 border-b-2 border-neutral-900'
               : 'text-neutral-500 hover:text-neutral-800'
@@ -150,26 +150,26 @@ export const WorkspaceView: React.FC<WorkspaceViewProps> = ({
 
       {/* Tab 1: Category Cards Grid with 1-click edit buttons */}
       {activeTab === 'overview' && (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5 min-w-0">
           {/* Colors Card (Step 5) */}
-          <div className="bg-white border border-neutral-200 rounded-xl p-5 shadow-xs flex flex-col justify-between">
-            <div>
-              <div className="flex items-center justify-between mb-3">
-                <span className="text-[11px] font-bold text-neutral-400 uppercase tracking-wider flex items-center gap-1.5">
-                  <Palette className="w-3.5 h-3.5 text-neutral-600" />
-                  Color Palette (Step 5)
+          <div className="bg-white border border-neutral-200 rounded-xl p-4 sm:p-5 shadow-xs flex flex-col justify-between min-w-0">
+            <div className="min-w-0">
+              <div className="flex items-center justify-between gap-2 mb-3">
+                <span className="text-[11px] font-bold text-neutral-400 uppercase tracking-wider flex items-center gap-1.5 min-w-0 truncate">
+                  <Palette className="w-3.5 h-3.5 text-neutral-600 shrink-0" />
+                  <span className="truncate">Color Palette (Step 5)</span>
                 </span>
                 <button
                   onClick={() => onEditCategory(5)}
-                  className="text-xs font-medium text-neutral-700 hover:text-neutral-900 flex items-center gap-1 cursor-pointer"
+                  className="text-xs font-medium text-neutral-700 hover:text-neutral-900 flex items-center gap-1 cursor-pointer shrink-0 whitespace-nowrap"
                 >
                   <Edit2 className="w-3 h-3" />
                   <span>Edit Colors</span>
                 </button>
               </div>
 
-              <h3 className="font-bold text-sm text-neutral-900 mb-1">{resolvedColors.name}</h3>
-              <p className="text-xs text-neutral-500 mb-4">{safeProject.colorPalette?.family || 'Custom'}</p>
+              <h3 className="font-bold text-sm text-neutral-900 mb-1 truncate">{resolvedColors.name}</h3>
+              <p className="text-xs text-neutral-500 mb-4 truncate">{resolvedColors.family}</p>
 
               <div className="flex items-center gap-1.5 p-2 rounded-lg bg-neutral-50 border border-neutral-100">
                 <div className="w-7 h-7 rounded" style={{ backgroundColor: resolvedColors.primary }} title="Primary" />
@@ -186,16 +186,16 @@ export const WorkspaceView: React.FC<WorkspaceViewProps> = ({
           </div>
 
           {/* Typography Card (Step 6) */}
-          <div className="bg-white border border-neutral-200 rounded-xl p-5 shadow-xs flex flex-col justify-between">
-            <div>
-              <div className="flex items-center justify-between mb-3">
-                <span className="text-[11px] font-bold text-neutral-400 uppercase tracking-wider flex items-center gap-1.5">
-                  <Type className="w-3.5 h-3.5 text-neutral-600" />
-                  Typography System (Step 6)
+          <div className="bg-white border border-neutral-200 rounded-xl p-4 sm:p-5 shadow-xs flex flex-col justify-between min-w-0">
+            <div className="min-w-0">
+              <div className="flex items-center justify-between gap-2 mb-3">
+                <span className="text-[11px] font-bold text-neutral-400 uppercase tracking-wider flex items-center gap-1.5 min-w-0 truncate">
+                  <Type className="w-3.5 h-3.5 text-neutral-600 shrink-0" />
+                  <span className="truncate">Typography System (Step 6)</span>
                 </span>
                 <button
                   onClick={() => onEditCategory(6)}
-                  className="text-xs font-medium text-neutral-700 hover:text-neutral-900 flex items-center gap-1 cursor-pointer"
+                  className="text-xs font-medium text-neutral-700 hover:text-neutral-900 flex items-center gap-1 cursor-pointer shrink-0 whitespace-nowrap"
                 >
                   <Edit2 className="w-3 h-3" />
                   <span>Edit Fonts</span>
@@ -344,11 +344,11 @@ export const WorkspaceView: React.FC<WorkspaceViewProps> = ({
 
       {/* Tab 3: Raw Token Specifications */}
       {activeTab === 'tokens' && (
-        <div className="bg-white border border-neutral-200 rounded-xl p-6 shadow-xs space-y-4">
+        <div className="bg-white border border-neutral-200 rounded-xl p-4 sm:p-6 shadow-xs space-y-4 min-w-0 max-w-full">
           <h3 className="text-sm font-bold text-neutral-900">
             Exported Design Tokens (W3C Standard JSON)
           </h3>
-          <pre className="bg-neutral-900 text-neutral-200 p-4 rounded-lg font-mono text-xs overflow-x-auto max-h-[500px]">
+          <pre className="bg-neutral-900 text-neutral-200 p-4 rounded-lg font-mono text-xs overflow-x-auto max-w-full max-h-[500px]">
             {JSON.stringify(
               {
                 project: safeProject.name,
@@ -364,8 +364,8 @@ export const WorkspaceView: React.FC<WorkspaceViewProps> = ({
 
       {/* Tab 4: Usage Guidelines & Docs (Doc 02 §12) */}
       {activeTab === 'docs' && (
-        <div className="space-y-6">
-          <div className="p-6 rounded-2xl bg-white border border-neutral-200 shadow-xs space-y-4">
+        <div className="space-y-6 min-w-0 max-w-full">
+          <div className="p-4 sm:p-6 rounded-2xl bg-white border border-neutral-200 shadow-xs space-y-4 min-w-0">
             <div>
               <h2 className="text-lg font-bold text-neutral-900">
                 {safeProject.name} Design System Usage Guide
@@ -419,21 +419,21 @@ export const WorkspaceView: React.FC<WorkspaceViewProps> = ({
           </div>
 
           {/* Quick Copy Tailwind 4 / CSS Setup */}
-          <div className="p-6 rounded-2xl bg-neutral-900 text-white shadow-xl space-y-4">
-            <div className="flex items-center justify-between">
+          <div className="p-4 sm:p-6 rounded-2xl bg-neutral-900 text-white shadow-xl space-y-4 min-w-0 max-w-full">
+            <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="flex items-center gap-2">
                 <Code className="w-4 h-4 text-amber-400" />
                 <h3 className="text-sm font-bold text-white">Tailwind CSS 4 Inline Theme</h3>
               </div>
               <button
                 onClick={() => handleCopySnippet('tw4', exportTailwind4(tokens))}
-                className="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-white/10 hover:bg-white/20 text-xs font-semibold cursor-pointer text-neutral-200 transition-colors"
+                className="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-white/10 hover:bg-white/20 text-xs font-semibold cursor-pointer text-neutral-200 transition-colors shrink-0"
               >
                 {copiedSnippet === 'tw4' ? <Check className="w-3 h-3 text-emerald-400" /> : <Copy className="w-3 h-3" />}
                 <span>{copiedSnippet === 'tw4' ? 'Copied' : 'Copy Theme'}</span>
               </button>
             </div>
-            <pre className="bg-black/50 p-4 rounded-xl font-mono text-[11px] text-neutral-300 overflow-x-auto max-h-60 leading-relaxed">
+            <pre className="bg-black/50 p-4 rounded-xl font-mono text-[11px] text-neutral-300 overflow-x-auto max-w-full max-h-60 leading-relaxed">
               {exportTailwind4(tokens)}
             </pre>
           </div>

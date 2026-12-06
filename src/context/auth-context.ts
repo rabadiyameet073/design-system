@@ -38,6 +38,7 @@ export interface AuthContextType {
   setIsOAuthModalOpen: (open: boolean) => void;
   googleClientId: string;
   setGoogleClientId: (id: string) => void;
+  isOAuthConfigured: boolean;
 }
 
 export const AuthContext = createContext<AuthContextType | undefined>(undefined);

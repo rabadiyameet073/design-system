@@ -415,7 +415,7 @@ export const WizardWorkspaceStage: React.FC<WizardWorkspaceStageProps> = ({
       <div className="flex-1 flex min-h-0 overflow-hidden relative">
         {/* LEFT PANE: QUESTIONS & OPTIONS FORM */}
         <main
-          className={`overflow-y-auto px-4 sm:px-6 lg:px-7 py-5 sm:py-6 pb-28 lg:pb-16 transition-all duration-300 min-h-0 ${
+          className={`overflow-y-auto px-4 sm:px-6 lg:px-7 py-5 sm:py-6 pb-32 lg:pb-16 transition-all duration-300 min-h-0 min-w-0 ${
             layoutMode === 'split'
               ? 'w-full lg:w-[48%] xl:w-[46%] shrink-0 border-r border-neutral-200 bg-white'
               : layoutMode === 'focus-form'
@@ -430,7 +430,7 @@ export const WizardWorkspaceStage: React.FC<WizardWorkspaceStageProps> = ({
         <aside
           className={`flex-col bg-[#080B11] transition-all duration-300 relative overflow-hidden min-h-0 ${
             mobileTab === 'preview'
-              ? 'flex w-full min-h-[calc(100dvh-13rem)] lg:min-h-0 lg:h-full p-2 pb-20 lg:pb-4'
+              ? 'flex w-full min-h-[calc(100dvh-13rem)] lg:min-h-0 lg:h-full p-2 pb-24 lg:pb-4'
               : layoutMode === 'focus-preview'
                 ? 'flex w-full h-full p-3 sm:p-5'
                 : layoutMode === 'split'
@@ -608,26 +608,26 @@ export const WizardWorkspaceStage: React.FC<WizardWorkspaceStageProps> = ({
       </div>
 
       {/* ================= MOBILE FLOATING BOTTOM DOCK (< 1024px) ================= */}
-      <div className="lg:hidden fixed bottom-4 left-1/2 -translate-x-1/2 z-40 bg-neutral-900/95 backdrop-blur-xl border border-neutral-700 p-1.5 rounded-full shadow-2xl flex items-center gap-1">
+      <div className="lg:hidden fixed bottom-4 left-1/2 -translate-x-1/2 z-40 w-max max-w-[calc(100vw-1.5rem)] bg-neutral-900/95 backdrop-blur-xl border border-neutral-700 p-1.5 rounded-full shadow-2xl flex items-center gap-1 whitespace-nowrap">
         <button
           onClick={() => setMobileTab('form')}
-          className={`flex items-center gap-2 px-4 py-2 rounded-full text-xs font-bold transition-all ${
+          className={`flex items-center gap-1.5 sm:gap-2 px-3 sm:px-4 py-2 rounded-full text-[11px] sm:text-xs font-bold transition-all whitespace-nowrap shrink-0 ${
             mobileTab === 'form' ? 'bg-white text-neutral-900 shadow-md' : 'text-neutral-400 hover:text-white'
           }`}
         >
-          <Sliders className="w-3.5 h-3.5" />
+          <Sliders className="w-3.5 h-3.5 shrink-0" />
           <span>Questions ({currentStep}/{totalSteps})</span>
         </button>
 
         <button
           onClick={() => setMobileTab('preview')}
-          className={`flex items-center gap-2 px-4 py-2 rounded-full text-xs font-bold transition-all ${
+          className={`flex items-center gap-1.5 sm:gap-2 px-3 sm:px-4 py-2 rounded-full text-[11px] sm:text-xs font-bold transition-all whitespace-nowrap shrink-0 ${
             mobileTab === 'preview' ? 'bg-amber-500 text-neutral-900 shadow-md' : 'text-neutral-400 hover:text-white'
           }`}
         >
-          <Eye className="w-3.5 h-3.5" />
+          <Eye className="w-3.5 h-3.5 shrink-0" />
           <span>Live Site</span>
-          <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse motion-reduce:animate-none" />
+          <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse motion-reduce:animate-none shrink-0" />
         </button>
       </div>
     </div>

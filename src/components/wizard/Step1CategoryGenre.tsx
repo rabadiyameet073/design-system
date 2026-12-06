@@ -69,6 +69,12 @@ export const Step1CategoryGenre: React.FC<Step1CategoryGenreProps> = ({
       // Storage unavailable
     }
 
+    const brandShades = genreDefaults.color?.primitives?.brand;
+    const accentShades = genreDefaults.color?.primitives?.accent;
+    const neutralShades = genreDefaults.color?.primitives?.neutral;
+    const lightSemantic = genreDefaults.color?.semantic?.light;
+    const genreRoles = genreDefaults.typography?.roles;
+
     onChange({
       websiteType: {
         id: genre.id,
@@ -77,6 +83,54 @@ export const Step1CategoryGenre: React.FC<Step1CategoryGenreProps> = ({
         description: genre.description,
         characteristics: [genre.density, ...genre.fontRecommendationTags]
       },
+      ...(lightSemantic && brandShades
+        ? {
+            colorPalette: {
+              ...project.colorPalette,
+              id: `genre-${genre.id}`,
+              name: `${genre.label} Palette`,
+              family: 'OKLCH Token Scale',
+              primary: lightSemantic.actionPrimary || brandShades[600] || project.colorPalette.primary,
+              secondary: neutralShades?.[700] || project.colorPalette.secondary,
+              accent: accentShades?.[500] || brandShades[400] || project.colorPalette.accent,
+              background: lightSemantic.bgDefault || project.colorPalette.background,
+              backgroundAlt: lightSemantic.bgSurface || project.colorPalette.backgroundAlt,
+              surface: lightSemantic.bgSurface || project.colorPalette.surface,
+              surfaceBorder: lightSemantic.borderDefault || project.colorPalette.surfaceBorder,
+              textPrimary: lightSemantic.fgDefault || project.colorPalette.textPrimary,
+              textSecondary: lightSemantic.fgMuted || project.colorPalette.textSecondary,
+              textMuted: lightSemantic.fgMuted || project.colorPalette.textMuted,
+              link: lightSemantic.actionPrimary || project.colorPalette.link,
+              focusRing: lightSemantic.focusRing || project.colorPalette.focusRing,
+              shades: {
+                50: brandShades[50] ?? project.colorPalette.shades[50],
+                100: brandShades[100] ?? project.colorPalette.shades[100],
+                200: brandShades[200] ?? project.colorPalette.shades[200],
+                300: brandShades[300] ?? project.colorPalette.shades[300],
+                400: brandShades[400] ?? project.colorPalette.shades[400],
+                500: brandShades[500] ?? project.colorPalette.shades[500],
+                600: brandShades[600] ?? project.colorPalette.shades[600],
+                700: brandShades[700] ?? project.colorPalette.shades[700],
+                800: brandShades[800] ?? project.colorPalette.shades[800],
+                900: brandShades[900] ?? project.colorPalette.shades[900]
+              }
+            }
+          }
+        : {}),
+      ...(genreRoles
+        ? {
+            typography: {
+              ...project.typography,
+              pairingId: `genre-${genre.id}`,
+              name: `${genreRoles.heading?.family || project.typography.headingFont} + ${genreRoles.body?.family || project.typography.bodyFont}`,
+              displayFont: genreRoles.display?.family || genreRoles.heading?.family || project.typography.displayFont,
+              headingFont: genreRoles.heading?.family || project.typography.headingFont,
+              bodyFont: genreRoles.body?.family || project.typography.bodyFont,
+              monoFont: genreRoles.mono?.family || project.typography.monoFont,
+              scaleRatio: genreDefaults.typography?.scaleRatio || project.typography.scaleRatio
+            }
+          }
+        : {}),
       tokens: {
         ...project.tokens,
         ...genreDefaults,

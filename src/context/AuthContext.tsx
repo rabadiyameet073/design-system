@@ -49,6 +49,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       return DEFAULT_GOOGLE_CLIENT_ID;
     }
   });
+  const [isOAuthConfigured, setIsOAuthConfigured] = useState<boolean>(Boolean(DEFAULT_GOOGLE_CLIENT_ID));
 
   const [isLoading, setIsLoading] = useState<boolean>(false);
   const [authError, setAuthError] = useState<string | null>(null);
@@ -74,8 +75,10 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   // Fetch real-time OAuth client ID configuration from server / .env
   useEffect(() => {
     fetch('/api/auth/config')
-      .then(r => r.json())
+      .then(r => (r.ok ? r.json() : null))
       .then(data => {
+        if (!data) return;
+        setIsOAuthConfigured(Boolean(data.isConfigured || data.clientId));
         if (data.clientId) {
           setGoogleClientIdState(data.clientId);
         }
@@ -252,9 +255,18 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     setAuthError(null);
 
     return new Promise(async (resolve, reject) => {
+      if (!isOAuthConfigured && !googleClientId) {
+        setAuthError(
+          'Google Sign-In is not configured on this deployment yet. All design tools, local autosave, and exports continue to work without an account.'
+        );
+        setIsLoading(false);
+        resolve(null);
+        return;
+      }
+
       // Helper to check window.google readiness
       let google = (window as any).google;
-      if (!google?.accounts?.oauth2) {
+      if (googleClientId && !google?.accounts?.oauth2) {
         // Wait up to 1.5s for GIS script
         for (let i = 0; i < 15; i++) {
           await new Promise(r => setTimeout(r, 100));
@@ -265,7 +277,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         }
       }
 
-      if (google?.accounts?.oauth2) {
+      if (googleClientId && google?.accounts?.oauth2) {
         try {
           const tokenClient = google.accounts.oauth2.initTokenClient({
             client_id: googleClientId,
@@ -344,9 +356,14 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
       // Fallback: Open Google OAuth 2.0 authorization popup via server endpoint
       fetch(`/api/auth/url?provider=google`)
-        .then(res => res.json())
+        .then(async res => {
+          const data = (await res.json().catch(() => ({}))) as any;
+          if (!res.ok || !data?.url) {
+            throw new Error(data?.error || 'Google OAuth is not available on this server.');
+          }
+          return data;
+        })
         .then(data => {
-          if (!data.url) throw new Error('Could not obtain Google OAuth URL');
           const width = 600;
           const height = 700;
           const left = window.screen.width / 2 - width / 2;
@@ -361,17 +378,17 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
           if (!authWindow) {
             setAuthError('Please allow popups to sign in with Google.');
             setIsLoading(false);
-            reject(new Error('Popup blocked'));
+            resolve(null);
           }
         })
         .catch(err => {
           console.error('Server Google OAuth popup error:', err);
           setAuthError(err.message || 'Failed to initiate Google authorization.');
           setIsLoading(false);
-          reject(err);
+          resolve(null);
         });
     });
-  }, [googleClientId]);
+  }, [googleClientId, isOAuthConfigured]);
 
   // 5. General OAuth entry point
   const loginWithOAuth = useCallback(
@@ -498,7 +515,8 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         isOAuthModalOpen,
         setIsOAuthModalOpen,
         googleClientId,
-        setGoogleClientId
+        setGoogleClientId,
+        isOAuthConfigured
       }}
     >
       {children}

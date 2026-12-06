@@ -34,14 +34,12 @@ export const DesignSystemAnatomy: React.FC<DesignSystemAnatomyProps> = ({ onStar
 
   const ambientGlowScale = useTransform(scrollYProgress, [0, 0.5, 1], [1, 1.15, 1]);
 
-  // Sequential 1 -> 2 -> 3 -> 4 scroll progression (never locked out by stationary hover)
+  // Sequential 1 -> 2 -> 3 -> 4 scroll progression (only override active pillar when crossing bands)
   useMotionValueEvent(scrollYProgress, 'change', (progress) => {
     const nextPillar =
       progress < 0.24 ? 1 : progress < 0.52 ? 2 : progress < 0.78 ? 3 : 4;
     if (nextPillar !== lastProgressPillarRef.current) {
       lastProgressPillarRef.current = nextPillar;
-      setActivePillar(nextPillar);
-    } else {
       setActivePillar(nextPillar);
     }
   });

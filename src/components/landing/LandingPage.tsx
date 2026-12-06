@@ -842,8 +842,8 @@ export const LandingPage: React.FC<LandingPageProps> = ({
               </p>
             </div>
 
-            {/* Horizontal scrollable category pill tabs */}
-            <div className="flex items-center gap-2 overflow-x-auto pb-2 scrollbar-none -mx-2 px-2">
+            {/* Horizontal scrollable category pill tabs on mobile, wrapped/unclipped on desktop */}
+            <div className="flex items-center gap-1.5 sm:gap-2 overflow-x-auto lg:overflow-visible lg:flex-wrap pb-2 scrollbar-none -mx-1 px-1">
               {CATEGORY_TABS.map((tab) => {
                 const Icon = tab.icon;
                 const isSelected = activeCategoryTab.id === tab.id;
@@ -852,7 +852,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                     key={tab.id}
                     type="button"
                     onClick={() => handleSelectCategory(tab.id)}
-                    className={`group relative flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-medium transition-all duration-200 cursor-pointer select-none shrink-0 border ${
+                    className={`group relative flex items-center gap-2 px-3 py-2 rounded-xl text-xs font-medium transition-all duration-200 cursor-pointer select-none shrink-0 border ${
                       isSelected
                         ? 'bg-ink text-white border-ink shadow-sm'
                         : 'bg-white/80 hover:bg-stone-100 text-ink/75 border-rule/80 hover:border-ink/20 shadow-2xs'

@@ -24,7 +24,8 @@ export const OAuthModal: React.FC = () => {
     loginWithGoogleCredential,
     loginWithCustomAccount,
     logout,
-    googleClientId
+    googleClientId,
+    isOAuthConfigured
   } = useAuth();
 
   const [userEmail, setUserEmail] = useState('');
@@ -75,7 +76,9 @@ export const OAuthModal: React.FC = () => {
   const handleEmailSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (!userEmail.trim()) return;
-    loginWithCustomAccount(userName.trim() || userEmail.split('@')[0], userEmail.trim());
+    loginWithCustomAccount(userName.trim() || userEmail.split('@')[0], userEmail.trim()).catch(() => {
+      // Error surfaced via authError notice inside modal
+    });
   };
 
   return (
@@ -183,7 +186,11 @@ export const OAuthModal: React.FC = () => {
               {/* Primary Action: Continue with Google (Bookmark Split Design) */}
               <button
                 type="button"
-                onClick={() => loginWithGoogle()}
+                onClick={() => {
+                  loginWithGoogle().catch(() => {
+                    // Error surfaced via authError banner
+                  });
+                }}
                 disabled={isLoading}
                 className="w-full flex items-stretch rounded-xl bg-white hover:bg-neutral-50 active:bg-neutral-100 text-neutral-800 text-xs sm:text-sm font-semibold border border-neutral-300 shadow-2xs hover:border-neutral-400 hover:shadow-xs transition-all disabled:opacity-50 cursor-pointer overflow-hidden group font-sans"
               >
@@ -216,8 +223,13 @@ export const OAuthModal: React.FC = () => {
                       </svg>
                     </div>
                     {/* Right Chamber: Label */}
-                    <div className="flex-1 flex items-center justify-center py-2.5 px-4">
+                    <div className="flex-1 flex flex-col items-center justify-center py-2.5 px-4">
                       <span>Continue with Google</span>
+                      {!isOAuthConfigured && !googleClientId && (
+                        <span className="text-[10px] font-normal text-neutral-500">
+                          Requires server OAUTH_CLIENT_ID
+                        </span>
+                      )}
                     </div>
                   </>
                 )}
@@ -233,8 +245,8 @@ export const OAuthModal: React.FC = () => {
               </div>
 
               {/* Direct Email Form */}
-              <form onSubmit={handleEmailSubmit} className="space-y-2">
-                <div className="grid grid-cols-2 gap-2">
+              <form onSubmit={handleEmailSubmit} className="space-y-2.5">
+                <div className="grid grid-cols-1 gap-2">
                   <input
                     type="text"
                     value={userName}
@@ -243,14 +255,14 @@ export const OAuthModal: React.FC = () => {
                     className="w-full px-3 py-2 text-xs border border-neutral-300 rounded-xl focus:outline-hidden focus:ring-1 focus:ring-neutral-900 bg-white"
                   />
                   <div className="relative">
-                    <Mail className="w-3.5 h-3.5 text-neutral-400 absolute left-2.5 top-2.5" />
+                    <Mail className="w-3.5 h-3.5 text-neutral-400 absolute left-3 top-2.5 pointer-events-none" />
                     <input
                       type="email"
                       required
                       value={userEmail}
                       onChange={e => setUserEmail(e.target.value)}
                       placeholder="your.email@domain.com"
-                      className="w-full pl-7 pr-2.5 py-2 text-xs border border-neutral-300 rounded-xl focus:outline-hidden focus:ring-1 focus:ring-neutral-900 bg-white"
+                      className="w-full pl-8 pr-3 py-2 text-xs border border-neutral-300 rounded-xl focus:outline-hidden focus:ring-1 focus:ring-neutral-900 bg-white"
                     />
                   </div>
                 </div>

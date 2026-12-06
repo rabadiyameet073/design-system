@@ -1,4 +1,5 @@
 import { DesignProject } from '../types/designSystem';
+import { COLOR_PALETTES } from '../data/palettes';
 import { auditContrast } from './contrast';
 
 /**
@@ -7,14 +8,30 @@ import { auditContrast } from './contrast';
 export function getResolvedProjectColors(project: DesignProject) {
   const light = project.tokens?.color?.semantic?.light;
   const brandShades = project.tokens?.color?.primitives?.brand;
+  const accentShades = project.tokens?.color?.primitives?.accent;
   const neutralShades = project.tokens?.color?.primitives?.neutral;
 
+  const primary = light?.actionPrimary || brandShades?.[600] || project.colorPalette.primary;
+  const paletteMatchesTokens =
+    project.colorPalette?.primary?.toLowerCase() === primary.toLowerCase();
+  const matchedPreset = !paletteMatchesTokens
+    ? COLOR_PALETTES.find(p => p.primary.toLowerCase() === primary.toLowerCase())
+    : undefined;
+
+  const resolvedName = paletteMatchesTokens
+    ? project.colorPalette?.name || 'Custom Brand System'
+    : matchedPreset?.name || `${project.websiteType?.name || 'Custom'} Palette`;
+  const resolvedFamily = paletteMatchesTokens
+    ? project.colorPalette?.family || 'Custom'
+    : matchedPreset?.family || 'OKLCH Token Scale';
+
   return {
-    name: project.colorPalette?.name || 'Custom Brand System',
+    name: resolvedName,
+    family: resolvedFamily,
     description: project.colorPalette?.description || 'Engineered with OKLCH Color Engine',
-    primary: light?.actionPrimary || brandShades?.[600] || project.colorPalette.primary,
+    primary,
     secondary: neutralShades?.[700] || project.colorPalette.secondary,
-    accent: brandShades?.[400] || project.colorPalette.accent,
+    accent: accentShades?.[500] || brandShades?.[400] || project.colorPalette.accent,
     background: light?.bgDefault || project.colorPalette.background,
     backgroundAlt: light?.bgSurface || project.colorPalette.backgroundAlt,
     surface: light?.bgSurface || project.colorPalette.surface,
@@ -44,12 +61,23 @@ export function getResolvedProjectColors(project: DesignProject) {
  */
 export function getResolvedProjectTypography(project: DesignProject) {
   const roles = project.tokens?.typography?.roles;
+  const displayFont = roles?.display?.family || roles?.heading?.family || project.typography.displayFont;
+  const headingFont = roles?.heading?.family || project.typography.headingFont;
+  const bodyFont = roles?.body?.family || project.typography.bodyFont;
+  const monoFont = roles?.mono?.family || project.typography.monoFont;
+
+  const pairingMatchesTokens =
+    project.typography?.headingFont?.toLowerCase() === headingFont.toLowerCase() &&
+    project.typography?.bodyFont?.toLowerCase() === bodyFont.toLowerCase();
+
   return {
-    name: project.typography?.name || `${roles?.heading?.family || 'Heading'} / ${roles?.body?.family || 'Body'}`,
-    displayFont: roles?.heading?.family || project.typography.displayFont,
-    headingFont: roles?.heading?.family || project.typography.headingFont,
-    bodyFont: roles?.body?.family || project.typography.bodyFont,
-    monoFont: roles?.mono?.family || project.typography.monoFont,
+    name: pairingMatchesTokens
+      ? project.typography?.name || `${headingFont} + ${bodyFont}`
+      : `${headingFont} + ${bodyFont}`,
+    displayFont,
+    headingFont,
+    bodyFont,
+    monoFont,
     headingWeight: String(roles?.heading?.weight || project.typography.headingWeight),
     bodyWeight: String(roles?.body?.weight || project.typography.bodyWeight),
   };

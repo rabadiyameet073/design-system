@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { app } from '../../api/index';
+import { app, getRedirectUri } from '../../api/index';
 import {
   createSessionToken,
   verifySessionToken,
@@ -289,5 +289,64 @@ describe('Security, QA & Health Architecture (Doc 05 §2 & §5 & 01_SECURITY_AND
     const eduProj = createNewProject('Test Academy', 'education-platform');
     expect(eduProj.tokens.meta.category).toBe('education');
     expect(eduProj.websiteType.category).toBe('education');
+  });
+
+  it('derives OAuth redirect URI from validated forwarded host and guards missing OAUTH_CLIENT_ID', async () => {
+    const prevAppUrl = process.env.APP_URL;
+    const prevClientId = process.env.OAUTH_CLIENT_ID;
+    const prevViteClientId = process.env.VITE_GOOGLE_CLIENT_ID;
+    const prevProdUrl = process.env.VERCEL_PROJECT_PRODUCTION_URL;
+
+    try {
+      delete process.env.APP_URL;
+      process.env.VERCEL_PROJECT_PRODUCTION_URL = 'other-deployment.vercel.app';
+
+      const uri = getRedirectUri({
+        headers: {
+          'x-forwarded-host': 'design-system-maker.vercel.app',
+          'x-forwarded-proto': 'https'
+        }
+      } as any);
+      expect(uri).toBe('https://design-system-maker.vercel.app/auth/callback');
+
+      const injectedUri = getRedirectUri({
+        headers: {
+          'x-forwarded-host': 'evil.com/path?x=1',
+          'x-forwarded-proto': 'https'
+        }
+      } as any);
+      expect(injectedUri).toBe('https://other-deployment.vercel.app/auth/callback');
+
+      delete process.env.OAUTH_CLIENT_ID;
+      delete process.env.VITE_GOOGLE_CLIENT_ID;
+
+      const res = await new Promise<{ status: number; body: any }>((resolve) => {
+        const mockReq = {
+          method: 'GET',
+          url: '/api/auth/url?provider=google',
+          path: '/api/auth/url',
+          query: { provider: 'google' },
+          headers: { host: 'design-system-maker.vercel.app' },
+          socket: { remoteAddress: '127.0.0.1' }
+        } as any;
+
+        let statusCode = 200;
+        const mockRes = {
+          setHeader() { return this; },
+          status(code: number) { statusCode = code; return this; },
+          json(data: any) { resolve({ status: statusCode, body: data }); }
+        } as any;
+
+        app(mockReq, mockRes);
+      });
+
+      expect(res.status).toBe(503);
+      expect(res.body.isConfigured).toBe(false);
+    } finally {
+      if (prevAppUrl !== undefined) process.env.APP_URL = prevAppUrl; else delete process.env.APP_URL;
+      if (prevClientId !== undefined) process.env.OAUTH_CLIENT_ID = prevClientId; else delete process.env.OAUTH_CLIENT_ID;
+      if (prevViteClientId !== undefined) process.env.VITE_GOOGLE_CLIENT_ID = prevViteClientId; else delete process.env.VITE_GOOGLE_CLIENT_ID;
+      if (prevProdUrl !== undefined) process.env.VERCEL_PROJECT_PRODUCTION_URL = prevProdUrl; else delete process.env.VERCEL_PROJECT_PRODUCTION_URL;
+    }
   });
 });

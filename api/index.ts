@@ -28,15 +28,21 @@ export function getRedirectUri(req: express.Request): string {
   if (appUrl && appUrl !== 'MY_APP_URL' && appUrl.startsWith('http')) {
     return `${appUrl.replace(/\/$/, '')}/auth/callback`;
   }
+  const rawHost = req.headers['x-forwarded-host'] || req.headers.host;
+  const host = Array.isArray(rawHost) ? rawHost[0] : rawHost;
+  if (host && /^[a-zA-Z0-9.-]+(:\d+)?$/.test(host)) {
+    const rawProto = req.headers['x-forwarded-proto'];
+    const proto = Array.isArray(rawProto) ? rawProto[0] : rawProto;
+    const scheme = proto === 'http' || proto === 'https' ? proto : host.startsWith('localhost') || host.startsWith('127.0.0.1') ? 'http' : 'https';
+    return `${scheme}://${host}/auth/callback`;
+  }
   if (process.env.VERCEL_PROJECT_PRODUCTION_URL) {
     return `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}/auth/callback`;
   }
   if (process.env.VERCEL_URL) {
     return `https://${process.env.VERCEL_URL}/auth/callback`;
   }
-  const protocol = req.headers['x-forwarded-proto'] || req.protocol || 'http';
-  const host = req.headers['x-forwarded-host'] || req.headers.host || 'localhost:3000';
-  return `${protocol}://${host}/auth/callback`;
+  return 'http://localhost:3000/auth/callback';
 }
 
 export function getTargetOrigin(req: express.Request): string {
@@ -302,9 +308,9 @@ router.get('/auth/url', (req, res) => {
 
   // Google OAuth 2.0
   if (!clientId) {
-    return res.status(500).json({
+    return res.status(503).json({
       isConfigured: false,
-      error: 'Google OAuth Client ID is not configured. Please set OAUTH_CLIENT_ID in .env.'
+      error: 'Google Sign-In is not configured on this server (missing OAUTH_CLIENT_ID). Local autosave and exports remain available without signing in.'
     });
   }
 
