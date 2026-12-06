@@ -91,7 +91,7 @@ test.describe('Landing Live Render Showcase & Header Layout', () => {
     await openLanding(page);
 
     const anatomy = page.locator('#anatomy');
-    await anatomy.scrollIntoViewIfNeeded();
+    await anatomy.evaluate((el) => el.scrollIntoView({ block: 'start', behavior: 'instant' }));
 
     const panels = anatomy.locator('.dss-accordion-panel');
     await expect(panels).toHaveCount(4);

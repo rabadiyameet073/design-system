@@ -9,7 +9,11 @@ test.describe('Visual regression', () => {
 
   test('landing hero and live preview match committed baselines in light and dark', async ({ page }) => {
     await openLanding(page);
-    await page.waitForTimeout(600);
+    if ((await page.locator('.dss-intro').count()) > 0) {
+      await page.keyboard.press('Escape');
+      await expect(page.locator('.dss-intro')).toHaveCount(0);
+    }
+    await page.waitForTimeout(800);
     await settleFonts(page);
 
     const heroH1 = page.locator('main h1').first();
